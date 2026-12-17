@@ -5,8 +5,7 @@
 TODO: el nombre que aparece en su Figma.
 
 ## El problema
-
-TODO: en dos o tres frases, qué intenta hacer el usuario, dónde lo hace hoy y qué le cuesta. Es la "puerta de Norman" que eligieron en el Progreso 1.
+hola mundo 
 
 ## La interfaz original
 
