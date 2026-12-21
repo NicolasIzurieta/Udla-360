@@ -67,29 +67,29 @@ components:
 
 ## Overview
 
-Interfaz móvil pensada para estudiantes UDLA que necesitan resolver deberes, notas, ubicación de aulas, bus y trámites sin saturación visual[cite: 9, 13, 14, 15, 18].
+Interfaz móvil pensada para estudiantes UDLA que necesitan resolver deberes, notas, ubicación de aulas, bus y trámites sin saturación visual.
 
 ## Colors
 
-`primary` (#8f0000) para acciones principales y marca UDLA; `surface`/`surface-alt` para tarjetas y fondos; `error` para alertas/conflictos (con texto o ícono)[cite: 9, 18, 39].
+`primary` (#8f0000) para acciones principales y marca UDLA; `surface`/`surface-alt` para tarjetas y fondos; `error` para alertas/conflictos (con texto o ícono).
 
 ## Typography
 
-Tipografía base de respaldo Arial (o la exportada desde Figma) con jerarquía clara y lectura fácil[cite: 9].
+Tipografía base de respaldo Arial (o la exportada desde Figma) con jerarquía clara y lectura fácil.
 
 ## Layout
 
 Celular primero (390 px de ancho), una columna.
 
-**Vista:** `celular`[cite: 9].
+**Vista:** `celular`.
 
 ## Components
 
-Tarjetas con `padding: 16px`, botones principales de 48 px de alto, barra inferior de navegación y estados visibles de error/confirmación[cite: 9, 14, 17].
+Tarjetas con `padding: 16px`, botones principales de 48 px de alto, barra inferior de navegación y estados visibles de error/confirmación.
 
 ## Do's and Don'ts
 
-- Sí: un solo botón principal por pantalla.
+- Sí: una acción primaria dominante por tarjeta o vista.
 - Sí: objetivos táctiles de 44 px o más y letra de 16 px o más.
 - No: comunicar algo solo con color (agregar texto o ícono).
-- Sí: ofrecer entrada dual (QR y código de 6 dígitos) cuando falle la cámara[cite: 9, 17].
+- Sí: ofrecer entrada dual (QR y código de 6 dígitos) cuando falle la cámara.
