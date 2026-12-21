@@ -1,7 +1,7 @@
 ---
 version: alpha
-name: TODO nombre de la app
-description: TODO una frase sobre cómo debe sentirse la interfaz (por ejemplo, "clara y tranquila, para estudiantes con prisa").
+name: App Universitaria UDLA
+description: clara, guiada y rápida para estudiantes en movimiento
 colors:
   primary: "#8f0000"
   on-primary: "#ffffff"
@@ -65,38 +65,31 @@ components:
 
 # DESIGN.md
 
-Sistema visual de la app, en el formato [DESIGN.md](https://github.com/google-labs-code/design.md). El agente lo lee antes de escribir CSS. Los valores del encabezado son los normativos y deben coincidir con `css/tokens.css`.
-
-TODO: reemplacen los valores de ejemplo del encabezado por los de su Figma (en Figma: seleccionar un elemento → panel derecho → Fill, Text y Auto layout). Los de ejemplo son los colores de la UDLA.
-
 ## Overview
 
-TODO: cómo debe sentirse la interfaz y para quién (de su persona).
+Interfaz móvil pensada para estudiantes UDLA que necesitan resolver deberes, notas, ubicación de aulas, bus y trámites sin saturación visual[cite: 9, 13, 14, 15, 18].
 
 ## Colors
 
-TODO: para qué se usa cada color (por ejemplo, "primary solo para el botón principal de cada pantalla"). Revisen el contraste del texto con [WebAIM](https://webaim.org/resources/contrastchecker/): 4,5:1 como mínimo.
+`primary` (#8f0000) para acciones principales y marca UDLA; `surface`/`surface-alt` para tarjetas y fondos; `error` para alertas/conflictos (con texto o ícono)[cite: 9, 18, 39].
 
 ## Typography
 
-TODO: qué tipografía usa su Figma y en qué tamaños. Si es de Google Fonts, el agente la carga desde `index.html`; si no, usen Arial.
+Tipografía base de respaldo Arial (o la exportada desde Figma) con jerarquía clara y lectura fácil[cite: 9].
 
 ## Layout
 
 Celular primero (390 px de ancho), una columna.
 
-**Vista:** TODO: elijan una y borren la otra.
-
-- `todas`: su Figma tiene versión de computador o la app debe verse bien en los dos. Describan cómo cambia en escritorio.
-- `celular`: su Figma es solo de teléfono. No se diseña versión de escritorio: en el computador la app se ve dentro de un marco de celular (`phone-frame`). Se activa con `data-vista="celular"` en la etiqueta `<html>` de `index.html`.
+**Vista:** `celular`[cite: 9].
 
 ## Components
 
-TODO: botones, tarjetas, campos y mensajes de su Figma, con sus estados (normal, presionado, desactivado, error).
+Tarjetas con `padding: 16px`, botones principales de 48 px de alto, barra inferior de navegación y estados visibles de error/confirmación[cite: 9, 14, 17].
 
 ## Do's and Don'ts
 
 - Sí: un solo botón principal por pantalla.
 - Sí: objetivos táctiles de 44 px o más y letra de 16 px o más.
 - No: comunicar algo solo con color (agregar texto o ícono).
-- TODO: sus propias reglas.
+- Sí: ofrecer entrada dual (QR y código de 6 dígitos) cuando falle la cámara[cite: 9, 17].
