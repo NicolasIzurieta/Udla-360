@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UDLA 360 — Sprint 1 (Alta Fidelidad)</title>
+  <style>
+    :root {
+      --wine-dark: #5a0e20;
+      --wine: #7a1026;
+      --wine-mid: #914c5e;
+      --wine-soft: #f5e8ec;
+      --wine-tint: #eadce0;
+      --bg: #f7f4f5;
+      --surface: #ffffff;
+      --text: #23191c;
+      --muted: #665b5f;
+      --line: #e4d8dc;
+      --ok: #1b6e3a;
+      --ok-bg: #e8f5e9;
+      --frame: #18181b;
+      --backdrop: #e6e3e4;
+      --font-scale: 1;
+    }
+    body.coga {
+      --font-scale: 1.1;
+      --line: #a49297;
+      --bg: #fcfafa;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      background: radial-gradient(circle at top, #f0e8ea, #d8d0d2);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text);
+      font-size: calc(14px * var(--font-scale));
+      line-height: 1.4;
+    }
+    .phone-frame {
+      width: 390px;
+      height: 844px;
+      max-height: 96vh;
+      border: 12px solid var(--frame);
+      border-radius: 44px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+    .status-bar {
+      height: 28px;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      background: #111;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .status-bar.light {
+      background: #fff;
+      color: #222;
+      border-bottom: 1px solid #f0eaec;
+    }
+    main {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    main::-webkit-scrollbar { display: none; }
+    .screen { display: none; flex-direction: column; min-height: 100%; }
+    .screen.active { display: flex; }
+
+    /* Headers */
+    .app-header {
+      background: #fff;
+      padding: 12px 14px;
+      border-bottom: 1px solid #ece5e7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .hdr-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .back-btn {
+      width: 36px; height: 36px; border: none; border-radius: 10px;
+      background: transparent; color: var(--wine); font-size: 20px; font-weight: 700;
+      cursor: pointer; display: grid; place-items: center;
+    }
+    .hdr-title { margin: 0; font-size: calc(16px * var(--font-scale)); font-weight: 700; color: var(--text); }
+    .coga-pill {
+      padding: 5px 10px; border-radius: 999px;
+      border: 1.5px solid var(--wine); background: var(--wine-soft);
+      color: var(--wine); font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Inicio NAAB */
+    .naab-bg {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+      background-color: #d91c2b;
+      background-image:
+        repeating-radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08) 0, rgba(255,255,255,0.08) 2px, transparent 2px, transparent 16px),
+        linear-gradient(160deg, #e12131 0%, #aa1022 100%);
+      padding: 20px 0 0;
+    }
+    .naab-brand { text-align: center; padding: 0 20px; }
+    .naab-brand strong { font-size: 30px; letter-spacing: 1px; display: block; font-style: italic; }
+    .naab-brand span { font-size: 11px; font-weight: 700; }
+    .naab-black {
+      background: #0b0b0d; color: #fff; width: 78%;
+      padding: 16px 24px; position: relative;
+    }
+    .naab-black .big { font-size: 40px; font-weight: 900; line-height: 1; letter-spacing: 0.04em; }
+    .naab-black .sub { font-size: 16px; font-weight: 800; margin-top: 4px; }
+    .naab-white {
+      background: #fff; color: #1d1d1f;
+      margin-left: 26px; padding: 18px 20px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.22);
+    }
+    .naab-white h2 { margin: 0 0 6px; font-size: 17px; line-height: 1.25; }
+    .naab-white p { margin: 0; font-size: 13px; color: #333; }
+    .naab-date { text-align: center; font-size: 20px; font-weight: 900; line-height: 1.15; padding: 14px 16px; }
+    .drawer-bar {
+      width: 100%; height: 38px; border: none; background: var(--wine);
+      color: #fff; font-size: 18px; font-weight: 700; cursor: pointer;
+    }
+    .quick-drawer {
+      position: absolute; inset: 36% 0 0 0; background: #fff;
+      border-radius: 26px 26px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,0.25);
+      padding: 12px 16px 20px; display: none; flex-direction: column; gap: 12px; z-index: 20;
+    }
+    .quick-drawer.open { display: flex; }
+
+    /* Cards & Buttons */
+    .pad { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 18px; padding: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .section-tag {
+      font-size: 11px; font-weight: 800; color: var(--wine);
+      letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 10px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .menu-tile {
+      border: none; background: transparent; border-radius: 12px;
+      padding: 10px 4px; display: flex; flex-direction: column; align-items: center;
+      gap: 6px; cursor: pointer; color: var(--text); font-size: 11px; font-weight: 600;
+      text-align: center;
+    }
+    .menu-tile:hover { background: var(--wine-soft); }
+    .menu-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--wine-soft); color: var(--wine);
+      display: grid; place-items: center; font-size: 16px;
+    }
+    .btn-primary {
+      width: 100%; min-height: 46px; border: none; border-radius: 12px;
+      background: var(--wine); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .btn-soft {
+      width: 100%; min-height: 46px; border: none; border-radius: 14px;
+      background: #e7dcde; color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+
+    /* Horario y Tareas */
+    .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0 10px; }
+    .day-pill {
+      border: none; border-radius: 12px; padding: 7px 2px;
+      background: #f3ecee; color: var(--muted); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 9px; font-weight: 700;
+    }
+    .day-pill b { font-size: 13px; color: var(--text); }
+    .day-pill.active { background: var(--wine); color: #f9d8e0; }
+    .day-pill.active b { color: #fff; }
+    .underline-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+    .utab {
+      border: none; background: transparent; padding: 10px 4px;
+      font-size: 12px; font-weight: 600; color: var(--muted);
+      border-bottom: 2.5px solid transparent; cursor: pointer;
+    }
+    .utab.active { color: var(--wine); font-weight: 800; border-bottom-color: var(--wine); }
+    .pill-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .pill-switch {
+      flex: 1; background: var(--wine-tint); padding: 4px;
+      border-radius: 999px; display: grid; grid-template-columns: 1fr 1fr;
+    }
+    .pill-switch button {
+      border: none; background: transparent; padding: 8px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer;
+    }
+    .pill-switch button.active { background: var(--wine-dark); color: #fff; }
+    .ring-wrap { position: relative; width: 54px; height: 54px; flex-shrink: 0; }
+    .ring-text {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; line-height: 1;
+    }
+    .ring-text b { font-size: 11px; color: var(--wine-dark); }
+    .ring-text span { font-size: 7px; color: var(--muted); margin-top: 2px; }
+    .task-item {
+      border-radius: 16px; padding: 12px 14px; display: flex;
+      align-items: center; gap: 12px; cursor: pointer; border: 1px solid transparent;
+    }
+    .task-item.urgent { background: var(--wine-dark); color: #fff; }
+    .task-item.mid { background: var(--wine-mid); color: #fff; }
+    .task-item.soft { background: #ede3e6; color: var(--text); }
+    .task-item.done { opacity: 0.6; text-decoration: line-through; }
+    .task-date { width: 32px; text-align: center; line-height: 1.1; flex-shrink: 0; }
+    .task-date b { display: block; font-size: 14px; }
+    .task-date span { font-size: 10px; opacity: 0.85; }
+
+    /* Cronograma Grid */
+    .cron-grid {
+      display: grid; grid-template-columns: 38px repeat(7, 1fr);
+      font-size: 10px; text-align: center; border-top: 1px solid #eee;
+    }
+    .cron-cell { height: 42px; border-left: 1px solid #f0eaec; border-bottom: 1px solid #f0eaec; position: relative; }
+    .cron-hr { height: 42px; display: flex; align-items: center; justify-content: flex-end; padding-right: 4px; color: var(--muted); font-size: 9px; border-bottom: 1px solid #f0eaec; }
+    .cron-blk {
+      position: absolute; inset: 2px; border-radius: 8px; padding: 3px 2px;
+      font-size: 8px; font-weight: 700; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+
+    /* Notas & PGA */
+    .notas-hub-card {
+      background: #f3e8ec; border-radius: 18px; padding: 18px 12px;
+      text-align: center; color: var(--wine-dark); font-weight: 700;
+      cursor: pointer; border: 1px solid #e5d2d8;
+    }
+    .grade-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 12px; border-radius: 12px; background: #faf7f8;
+      border: 1px solid #ece3e6; margin-bottom: 6px; font-size: 12px;
+    }
+    .grade-pill {
+      background: var(--wine-soft); color: var(--wine); font-weight: 800;
+      padding: 5px 10px; border-radius: 8px; min-width: 52px; text-align: center;
+    }
+    .prog-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .prog-box { background: var(--wine-soft); border-radius: 10px; padding: 8px; text-align: center; }
+    .prog-box b { display: block; font-size: 14px; color: var(--text); }
+    .prog-box span { font-size: 9px; color: var(--muted); font-weight: 700; }
+
+    /* Eventos */
+    .event-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 16px;
+      overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+    }
+    .event-banner {
+      height: 82px; padding: 12px 14px; color: #fff;
+      display: flex; align-items: flex-end; font-weight: 800; font-size: 15px;
+    }
+    .event-body { padding: 12px 14px; font-size: 12px; color: #3a2d31; }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: #fff; border-top: 1px solid #e4d8dc; padding: 4px 2px; flex-shrink: 0;
+    }
+    nav.bottom-nav button {
+      border: none; background: transparent; padding: 6px 2px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 10px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    nav.bottom-nav button.active { color: var(--wine); font-weight: 800; }
+    input, select {
+      width: 100%; min-height: 42px; border: 1px solid var(--line);
+      border-radius: 10px; padding: 8px 12px; font-size: 13px; background: #fff;
+    }
+    .modal-bg {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.52);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 30;
+    }
+    .modal-bg.open { display: flex; }
+  </style>
+</head>
+<body>
+  <div class="phone-frame" data-vista="celular" role="application" aria-label="UDLA 360 Sprint 1">
+    <div id="statusBar" class="status-bar">
+      <span>2:16</span>
+      <span>Sprint 1</span>
+      <span>100%</span>
+    </div>
+
+    <main>
+      <!-- 1. INICIO -->
+      <section class="screen active" data-pantalla="inicio">
+        <div class="naab-bg">
+          <div class="naab-brand">
+            <strong>UDLA +</strong>
+            <span>Universidad de Las Américas</span>
+          </div>
+          <div>
+            <div class="naab-black">
+              <div class="big">NAAB</div>
+              <div class="sub">NOS VISITA</div>
+            </div>
+            <div class="naab-white">
+              <h2>Evalúa nuestra Carrera de Arquitectura</h2>
+              <p>Únicos en Ecuador, gracias a nuestra acreditación WASC</p>
+            </div>
+          </div>
+          <div class="naab-date">Del 15 al 18<br/>de NOVIEMBRE</div>
+          <button class="drawer-bar" type="button" onclick="toggleDrawer(true)" aria-label="Abrir accesos rápidos">«</button>
+        </div>
+
+        <div id="quickDrawer" class="quick-drawer">
+          <button class="drawer-bar" style="background:transparent;color:var(--wine);height:24px;" onclick="toggleDrawer(false)">⌄⌄</button>
+          <div class="card" style="text-align:center;">
+            <strong style="font-size:17px;color:var(--wine-dark);">Programación II</strong>
+            <button class="btn-primary" style="margin-top:10px;" onclick="go('horario')">Ir a Horario y tareas</button>
+          </div>
+          <button class="card" style="text-align:center;cursor:pointer;border:1px solid var(--line);" onclick="go('notas')">
+            <div style="font-size:22px;">A+</div>
+            <strong>Consulta de notas</strong>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. MENÚ -->
+      <section class="screen" data-pantalla="menu">
+        <div class="app-header">
+          <div class="hdr-left">
+            <button class="back-btn" onclick="go('inicio')">←</button>
+            <h1 class="hdr-title">Menú</h1>
+          </div>
+          <button class="coga-pill" onclick="toggleCoga()">COGA</button>
+        </div>
+        <div class="pad">
+          <div class="card">
+            <p class="section-tag">ACADÉMICO</p>
+            <div class="grid-3">
+              <button class="menu-tile" onclick="go('progreso')"><span class="menu-icon">✎</span>Cálculo de progreso</button>
+              <button class="menu-tile" onclick="go('notas')"><span class="menu-icon">A+</span>Consulta de notas</button>
+              <button class="menu-tile" onclick="go('horario')"><span class="menu-icon">📅</span>Horario y tareas</button>
+            </div>
+          </div>
+          <div class="card">
+            <p class="section-tag">VIDA UNIVERSITARIA</p>
+            <div class="grid-2">
+              <button class="menu-tile" onclick="go('eventos')"><span class="menu-icon">🎟</span>Eventos</button>
+              <button class="menu-tile" onclick="go('historial-notas')"><span class="menu-icon">★</span>Historial PGA</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. H1: HORARIO, TAREAS Y CRONOGRAMA -->
+      <section class="screen" data-pantalla="horario">
+        <div class="app-header">
+          <div class="hdr-left">
+            <button class="back-btn" onclick="go('inicio')">←</button>
+            <h1 class="hdr-title">Horario y tareas</h1>
+          </div>
+          <button class="coga-pill" onclick="toggleCoga()">COGA</button>
+        </div>
+        <div style="background:#fff;padding:10px 14px 0;">
+          <div style="text-align:center;font-weight:700;color:var(--wine);font-size:13px;">Noviembre</div>
+          <div class="week-strip" id="weekStrip"></div>
+          <div class="underline-tabs">
+            <button class="utab active" data-ht="horario" onclick="setHtTab('horario')">Horario</button>
+            <button class="utab" data-ht="tareas" onclick="setHtTab('tareas')">Tareas</button>
+            <button class="utab" data-ht="cronograma" onclick="setHtTab('cronograma')">Cronograma</button>
+          </div>
+        </div>
+        <div class="pad">
+          <div id="ht-horario"></div>
+          <div id="ht-tareas" style="display:none;flex-direction:column;gap:12px;">
+            <div class="pill-switch-row">
+              <div class="pill-switch">
+                <button class="active" onclick="setHtTab('tareas')">Tareas</button>
+                <button onclick="setHtTab('cronograma')">Cronograma</button>
+              </div>
+              <div class="ring-wrap">
+                <svg width="54" height="54" viewBox="0 0 44 44" style="transform:rotate(-90deg);">
+                  <circle cx="22" cy="22" r="18" fill="none" stroke="#e6d8dc" stroke-width="4"/>
+                  <circle id="ringCircle" cx="22" cy="22" r="18" fill="none" stroke="#5a0e20" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="28.3"/>
+                </svg>
+                <div class="ring-text"><b id="ringPct">75%</b><span>Del Día</span></div>
+              </div>
+            </div>
+            <div id="tasksUrgentWrap"></div>
+            <div id="tasksPendingWrap"></div>
+            <button class="btn-soft" onclick="openTaskModal()">+ Tarea Nueva</button>
+          </div>
+          <div id="ht-cronograma" style="display:none;flex-direction:column;gap:12px;">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong style="color:var(--wine-dark);">Seguimiento Semanal</strong>
+                <span class="grade-pill" style="font-size:10px;">17 oct, 2026</span>
+              </div>
+              <div class="cron-grid" id="cronGrid"></div>
+            </div>
+            <button class="btn-soft" onclick="openTaskModal()">+ Tarea Nueva</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. H6: CONSULTA DE NOTAS (HUB) -->
+      <section class="screen" data-pantalla="notas">
+        <div class="app-header">
+          <div class="hdr-left">
+            <button class="back-btn" onclick="go('menu')">←</button>
+            <h1 class="hdr-title">Consulta de notas</h1>
+          </div>
+          <button class="coga-pill" onclick="toggleCoga()">COGA</button>
+        </div>
+        <div class="pad">
+          <div class="notas-hub-card" onclick="go('semestre-notas')">
+            <div style="font-size:28px;margin-bottom:6px;">📝</div>
+            Calificaciones del semestre actual
+          </div>
+          <div class="grid-2">
+            <div class="notas-hub-card" onclick="go('historial-notas')">
+              <div style="font-size:24px;margin-bottom:6px;">🎓</div>
+              Historial de calificaciones
+            </div>
+            <div class="notas-hub-card" onclick="go('recalificacion')">
+              <div style="font-size:24px;margin-bottom:6px;">📋</div>
+              Proceso de recalificación
+            </div>
+          </div>
+          <button class="btn-primary" onclick="go('progreso')">Abrir Cálculo de progreso (PGA)</button>
+        </div>
+      </section>
+
+      <!-- 5. SEMESTRE ACTUAL -->
+      <section class="screen" data-pantalla="semestre-notas">
+        <div class="app-header">
+          <div class="hdr-left">
+            <button class="back-btn" onclick="go('notas')">←</button>
+            <h1 class="hdr-title">Semestre Actual</h1>
+          </div>
+        </div>
+        <div class="pad" id="semestreContainer"></div>
+      </section>
+
+      <!-- 6. DETALLE ASIGNATURA -->
+      <section class="screen" data-pantalla="detalle-notas">
+        <div class="app-header">
+          <div class="hdr-left">
+            <button class="back-btn" onclick="go('semestre-notas')">←</button>
+            <h1 class="hdr-title" id="detCourseTitle">Detalle</h1>
+          </div>
+        </div>
+        <div class="pad">
+          <div class="card">
+            <p class="section-tag">Progreso 1</p>
+            <div class="grade-row"><span>S1-Lectura de artículo</span><span class="grade-pill">10/10</span></div>
+            <div class="grade-row"><span>S2: Cuestionario de clases y objetos</span><span class="grade-pill">10/10</span></div>
+            <div class="grade-row"><span>S3: Avance proyecto</span><span class="grade-pill">6.7/10</span></div>
+            <div class="grade-row"><span>S4: Cuestionario de métodos</span><span class="grade-pill">10/10</span></div>
+            <div class="grade-row"><span>S4 Cuestionario Práctico</span><span class="grade-pill">9/10</span></div>
+            <div class="grade-row"><span>EP1 Evaluación progreso 1</span><span class="grade-pill">9.5/10</span></div>
+            <div class="grade-row"><span>EP1: Evaluación práctica (202310)</span><span class="grade-pill">6.4/10</span></div>
+          </div>
+          <div class="card">
+            <p class="section-tag">Progreso 2</p>
+            <div class="grade-row"><span>S6-Lectura de artículo</span><span class="grade-pill">-/10</span></div>
+            <div class="grade-row"><span>S7: Cuestionario de colecciones</span><span class="grade-pill">9.2/10</span></div>
+            <div class="grade-row"><span>S8 Cuestionario de Herencia</span><span class="grade-pill">2.9/10</span></div>
+            <div class="grade-row"><span>EP2 Evaluación progreso 2</span><span class="grade-pill">-/10</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. HISTORIAL DE CALIFICACIONES -->
+      <section class="screen" data-pantalla="historial-notas">
+        <div class="app-header">
+          <div class="hdr-left">
+            <button class="back-btn" onclick="go('notas')">←</button>
+            <h1 class="hdr-title">Historial de calificaciones</h1>
+          </div>
+        </div>
+        <div class="pad">
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:var(--wine);font-size:15px;">Promedio general:</strong>
+            <span class="grade-pill" style="font-size:15px;">9,3</span>
+          </div>
+          <select id="histFilter" onchange="renderHistorial()">
+            <option value="Todos">Todos</option>
+            <option value="Periodo 202620">Periodo 202620</option>
+            <option value="Periodo 202610">Periodo 202610</option>
+          </select>
+          <div id="histContainer"></div>
+          <div style="font-size:11px;color:var(--wine);font-weight:700;">Actualizado el 22/11/2026</div>
+        </div>
+      </section>
+
+      <!-- 8. RECALIFICACIÓN -->
+      <section class="screen" data-pantalla="recalificacion">
+        <div class="app-header">
+          <div class="hdr-left">
+            <button class="back-btn" onclick="go('notas')">←</button>
+            <h1 class="hdr-title">Recalificación</h1>
+          </div>
+        </div>
+        <div class="pad">
+          <div class="card">
+            <p class="section-tag">Nota:</p>
+            <p style="font-size:12px;margin:0 0 10px;">Únicamente del “Examen de 3er Progreso” y/o “Tesis”.</p>
+            <p class="section-tag">Proceso</p>
+            <ol style="font-size:12px;padding-left:18px;margin:0 0 10px;">
+              <li>Acercarse a su “Mentor/a” asignado para solicitar la recalificación.</li>
+              <li>El/La “Mentor/a” entregará un documento para llenado manual.</li>
+              <li>Completar y entregar nuevamente al Mentor/a asignado/a.</li>
+              <li>Se entrega la solicitud al Comité Académico para aprobación.</li>
+              <li>El Comité Académico aprueba la recalificación.</li>
+              <li>Se asigna un docente distinto para nueva revisión.</li>
+              <li>La nota es cambiada en el sistema Banner.</li>
+            </ol>
+            <div style="background:#fdecea;color:#8f0000;padding:10px;border-radius:10px;font-size:12px;font-weight:700;">
+              IMPORTANTE: una vez realizada la nueva calificación, no podrás refutarla; si es menor, reemplaza la anterior.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. CÁLCULO DE PROGRESO -->
+      <section class="screen" data-pantalla="progreso">
+        <div class="app-header">
+          <div class="hdr-left">
+            <button class="back-btn" onclick="go('menu')">←</button>
+            <h1 class="hdr-title">Cálculo de progreso</h1>
+          </div>
+        </div>
+        <div class="pad">
+          <div class="card">
+            <p style="font-size:12px;color:var(--wine);margin:0 0 10px;font-weight:600;">
+              Este cálculo es únicamente referencial y no debe considerarse como la calificación final.
+            </p>
+            <label style="font-size:12px;font-weight:700;">Nota final del curso (meta)
+              <input id="pGoal" type="number" min="0" max="10" step="0.1" value="8.5" style="margin:4px 0 8px;"/>
+            </label>
+            <label style="font-size:12px;font-weight:700;">Nota progreso N°1 (25%)
+              <input id="p1" type="number" min="0" max="10" step="0.1" value="8.4" style="margin:4px 0 8px;"/>
+            </label>
+            <label style="font-size:12px;font-weight:700;">Nota progreso N°2 (35%)
+              <input id="p2" type="number" min="0" max="10" step="0.1" value="8.8" style="margin:4px 0 10px;"/>
+            </label>
+            <button class="btn-primary" onclick="calcP3()">Calcular</button>
+          </div>
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <strong>Nota Progreso N°3</strong>
+              <div style="font-size:11px;color:var(--wine);">Equivale al 40% de la nota final</div>
+            </div>
+            <span id="p3Out" class="grade-pill">--</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. H8: EVENTOS -->
+      <section class="screen" data-pantalla="eventos">
+        <div class="app-header">
+          <div class="hdr-left">
+            <button class="back-btn" onclick="go('menu')">←</button>
+            <h1 class="hdr-title">Eventos</h1>
+          </div>
+        </div>
+        <div class="pad">
+          <input id="eventSearch" type="search" placeholder="Buscar evento o auditorio..." oninput="renderEventos()" />
+          <div id="eventsContainer" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button class="active" data-nav="inicio" onclick="go('inicio')"><span>🏠</span>Inicio</button>
+      <button data-nav="horario" onclick="go('horario')"><span>📅</span>Horario</button>
+      <button data-nav="menu" onclick="go('menu')"><span>☰</span>Menú</button>
+      <button data-nav="notas" onclick="go('notas')"><span>A+</span>Notas</button>
+      <button data-nav="eventos" onclick="go('eventos')"><span>🎟</span>Eventos</button>
+    </nav>
+
+    <!-- Modal Nueva Tarea -->
+    <div id="taskModal" class="modal-bg" role="dialog" aria-modal="true">
+      <div class="card" style="width:100%;display:flex;flex-direction:column;gap:10px;">
+        <strong>Nueva Tarea</strong>
+        <input id="newTaskTitle" placeholder="Ej. Informe de Laboratorio" />
+        <select id="newTaskPrio">
+          <option value="urgent">Por Hacer (Entrega: HOY)</option>
+          <option value="mid">Pendiente (Entrega: Mañana)</option>
+          <option value="soft">Pendiente (Entrega: 3 Días)</option>
+        </select>
+        <div class="grid-2">
+          <button class="btn-soft" onclick="closeTaskModal()">Cancelar</button>
+          <button class="btn-primary" onclick="saveNewTask()">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DAYS = [
+      { key: 9, label: 'LUNES' }, { key: 10, label: 'MARTES' }, { key: 11, label: 'MIER' },
+      { key: 12, label: 'JUEVES' }, { key: 13, label: 'VIERNES' }, { key: 14, label: 'SÁBADO' }, { key: 15, label: 'DOM' }
+    ];
+    const SCHEDULE = {
+      10: [{ time: '09:10\n11:15', name: 'D-PROGRAMACION II', room: 'UPO | 106', prof: 'BERNARDA SANDOVAL', mode: 'Presencial' }],
+      12: [{ time: '09:10\n11:15', name: 'D-PROGRAMACION II', room: 'UPO | 106', prof: 'BERNARDA SANDOVAL', mode: 'Presencial' }],
+      11: [{ time: '11:25\n13:30', name: 'D-PROBABILIDADES Y ESTADISTICA', room: 'UPO | 204', prof: 'CARLOS RAMÍREZ', mode: 'Presencial' }]
+    };
+    const SEMESTRE = [
+      { name: 'D-FUNDAMENTOS DE TI', p1: '9,8', p2: '--', p3: '--' },
+      { name: 'D-INTERAC. HOMBRE COMPUTADOR', p1: '9,7', p2: '--', p3: '--' },
+      { name: 'D-ALGEBRA LINEAL', p1: '10', p2: '--', p3: '--' },
+      { name: 'D-PROBABILIDADES Y ESTADISTICA', p1: '9,8', p2: '--', p3: '--' },
+      { name: 'D-PROGRAMACION II', p1: '8,4', p2: '--', p3: '--' },
+      { name: 'D-ECUACIONES DIFERENCIALES', p1: '9,6', p2: '--', p3: '--' }
+    ];
+    const HISTORIAL = [
+      { period: 'Periodo 202620', course: 'D-FISICA GENERAL', score: '9.9' },
+      { period: 'Periodo 202620', course: 'D-PENSAMIENTO CRITICO APLICADO', score: '9.8' },
+      { period: 'Periodo 202620', course: 'D-PROGRAMACION I', score: '9.6' },
+      { period: 'Periodo 202620', course: 'V-INTERAC EFECT EN SISTEMAS SO', score: '9.4' },
+      { period: 'Periodo 202620', course: 'D-CALCULO II', score: '9.3' },
+      { period: 'Periodo 202610', course: 'D-CALCULO I', score: '9.5' },
+      { period: 'Periodo 202610', course: 'C-CLUB DE ITALIANO', score: '10.0' },
+      { period: 'Periodo 202610', course: 'C-CLUB DE CHINO MANDARIN', score: '10.0' },
+      { period: 'Periodo 202610', course: 'D-ALGORITMOS', score: '8.9' },
+      { period: 'Periodo 202610', course: 'D-COMUNICACION EFECTIVA', score: '9.4' },
+      { period: 'Periodo 202610', course: 'D-MATEMATICAS DISCRETAS I', score: '9.5' },
+      { period: 'Periodo 202610', course: 'D-INT. INGENIERIA DE SOFTWARE', score: '9.0' }
+    ];
+    const EVENTS = [
+      { id: 'e1', name: 'Taller de Liderazgo', date: 'Viernes, 27 de Octubre', place: 'Auditorio 1', bg: 'linear-gradient(120deg,#7a1026,#c44960)' },
+      { id: 'e2', name: 'Feria de Emprendimiento', date: 'Miércoles, 25 de Octubre', place: 'Auditorio 1', bg: 'linear-gradient(120deg,#4f0c1b,#914c5e)' },
+      { id: 'e3', name: 'Conferencia Magistral - IA', date: 'Jueves, 26 de Octubre', place: 'Auditorio Principal', bg: 'linear-gradient(120deg,#1d242b,#7a1026)' }
+    ];
+    const DEF_TASKS = [
+      { title: 'Trabajo Grupal – Vida001', due: 'Entrega: HOY', prio: 'urgent', day: '', month: '', done: false },
+      { title: 'Taller #1 – Cálculo I', due: 'Entrega: Mañana', prio: 'mid', day: '18', month: 'oct', done: true },
+      { title: 'Investigación bytes – Algoritmos', due: 'Entrega: 3 Días', prio: 'soft', day: '21', month: 'oct', done: true },
+      { title: 'Invs. Jerarquias – Int.Software', due: 'Entrega: 7 Días', prio: 'soft', day: '25', month: 'oct', done: true }
+    ];
+
+    let activeDay = 10;
+
+    function go(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.dataset.pantalla === name));
+      document.getElementById('statusBar').classList.toggle('light', name !== 'inicio');
+      const navKey = ['semestre-notas', 'detalle-notas', 'historial-notas', 'recalificacion'].includes(name) ? 'notas' : (name === 'progreso' ? 'menu' : name);
+      document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.nav === navKey));
+      toggleDrawer(false);
+    }
+    function toggleDrawer(open) {
+      document.getElementById('quickDrawer').classList.toggle('open', open);
+    }
+    function toggleCoga() {
+      const on = document.body.classList.toggle('coga');
+      localStorage.setItem('udla360_s1_coga', on ? '1' : '0');
+    }
+
+    function renderWeek() {
+      document.getElementById('weekStrip').innerHTML = DAYS.map(d =>
+        `<button class="day-pill ${d.key === activeDay ? 'active' : ''}" onclick="activeDay=${d.key};renderWeek();renderSchedule();"><span>${d.label}</span><b>${d.key}</b></button>`
+      ).join('');
+    }
+    function renderSchedule() {
+      const items = SCHEDULE[activeDay] || [];
+      document.getElementById('ht-horario').innerHTML = items.length
+        ? items.map(c => `
+            <div style="display:flex;gap:10px;align-items:center;">
+              <div style="font-size:11px;font-weight:700;white-space:pre-line;text-align:right;width:42px;">${c.time}</div>
+              <div class="card" style="flex:1;background:#efefef;">
+                <strong style="font-size:12px;">${c.name}</strong>
+                <div style="font-size:11px;color:var(--muted);margin-top:4px;">📍 ${c.room} · 👤 ${c.prof} · ${c.mode}</div>
+              </div>
+            </div>`).join('')
+        : `<div class="card" style="text-align:center;color:var(--muted);font-size:12px;">Sin clases programadas este día.</div>`;
+    }
+    function setHtTab(tab) {
+      ['horario', 'tareas', 'cronograma'].forEach(k => {
+        document.getElementById('ht-' + k).style.display = k === tab ? (k === 'horario' ? 'block' : 'flex') : 'none';
+      });
+      document.querySelectorAll('.utab').forEach(b => b.classList.toggle('active', b.dataset.ht === tab));
+    }
+
+    function getTasks() {
+      const s = JSON.parse(localStorage.getItem('udla360_s1_tasks') || 'null');
+      return Array.isArray(s) && s.length ? s : DEF_TASKS;
+    }
+    function renderTasks() {
+      const list = getTasks();
+      const done = list.filter(t => t.done).length;
+      const pct = Math.round((done / list.length) * 100);
+      document.getElementById('ringPct').textContent = pct + '%';
+      document.getElementById('ringCircle').style.strokeDashoffset = (113.1 - (pct / 100) * 113.1).toFixed(1);
+
+      const urgent = list.filter(t => t.prio === 'urgent');
+      const pending = list.filter(t => t.prio !== 'urgent');
+      document.getElementById('tasksUrgentWrap').innerHTML = `<p class="section-tag">Por Hacer:</p>` + urgent.map(t => {
+        const i = list.indexOf(t);
+        return `<div class="task-item urgent ${t.done ? 'done' : ''}" onclick="toggleTask(${i})"><span>⚠️</span><div><strong>${t.title}</strong><div style="font-size:11px;opacity:0.9;">${t.due}</div></div></div>`;
+      }).join('');
+      document.getElementById('tasksPendingWrap').innerHTML = `<p class="section-tag">Pendientes:</p><div style="display:flex;flex-direction:column;gap:8px;">` + pending.map(t => {
+        const i = list.indexOf(t);
+        return `<div class="task-item ${t.prio} ${t.done ? 'done' : ''}" onclick="toggleTask(${i})"><div class="task-date"><b>${t.day || '28'}</b><span>${t.month || 'oct'}</span></div><div><strong>${t.title}</strong><div style="font-size:11px;opacity:0.85;">${t.due}</div></div></div>`;
+      }).join('') + `</div>`;
+    }
+    function toggleTask(i) {
+      const list = getTasks();
+      list[i].done = !list[i].done;
+      localStorage.setItem('udla360_s1_tasks', JSON.stringify(list));
+      renderTasks();
+    }
+    function openTaskModal() { document.getElementById('taskModal').classList.add('open'); }
+    function closeTaskModal() { document.getElementById('taskModal').classList.remove('open'); }
+    function saveNewTask() {
+      const title = document.getElementById('newTaskTitle').value.trim();
+      if (!title) return;
+      const prio = document.getElementById('newTaskPrio').value;
+      const list = [...getTasks(), {
+        title, prio, day: '28', month: 'oct',
+        due: prio === 'urgent' ? 'Entrega: HOY' : prio === 'mid' ? 'Entrega: Mañana' : 'Entrega: 3 Días',
+        done: false
+      }];
+      localStorage.setItem('udla360_s1_tasks', JSON.stringify(list));
+      document.getElementById('newTaskTitle').value = '';
+      closeTaskModal();
+      renderTasks();
+      setHtTab('tareas');
+    }
+
+    function renderCron() {
+      const cols = ['D', 'L', 'Ma', 'Mi', 'J', 'V', 'S'];
+      const hrs = ['9a.m', '10a.m', '11a.m', '12p.m', '1p.m', '2p.m', '3p.m'];
+      let html = `<div></div>` + cols.map(c => `<div style="padding:6px 0;font-weight:700;">${c}</div>`).join('');
+      hrs.forEach((h, r) => {
+        html += `<div class="cron-hr">${h}</div>`;
+        cols.forEach((_, c) => {
+          let inner = '';
+          if (r === 0 && c === 1) inner = `<div class="cron-blk" style="background:var(--wine-mid);color:#fff;height:80px;z-index:2;">Taller #1</div>`;
+          if (r === 4 && c === 0) inner = `<div class="cron-blk" style="background:var(--wine-dark);color:#fff;">Aviso</div>`;
+          if ((r === 4 || r === 5) && c === 4) inner = `<div class="cron-blk" style="background:#dfcfd4;color:var(--wine-dark);">Invs.</div>`;
+          html += `<div class="cron-cell">${inner}</div>`;
+        });
+      });
+      document.getElementById('cronGrid').innerHTML = html;
+    }
+
+    function renderSemestre() {
+      document.getElementById('semestreContainer').innerHTML = SEMESTRE.map(s => `
+        <div class="card" style="cursor:pointer;" onclick="document.getElementById('detCourseTitle').textContent='${s.name}';go('detalle-notas');">
+          <div style="display:flex;justify-content:space-between;"><strong>${s.name}</strong><span>›</span></div>
+          <div class="prog-row">
+            <div class="prog-box"><b>${s.p1}</b><span>PROG1</span></div>
+            <div class="prog-box"><b>${s.p2}</b><span>PROG2</span></div>
+            <div class="prog-box"><b>${s.p3}</b><span>PROG3</span></div>
+          </div>
+        </div>`).join('');
+    }
+    function renderHistorial() {
+      const f = document.getElementById('histFilter').value;
+      const rows = HISTORIAL.filter(h => f === 'Todos' || h.period === f);
+      document.getElementById('histContainer').innerHTML = rows.map(r =>
+        `<div class="grade-row"><div><strong>${r.course}</strong><div style="font-size:10px;color:var(--muted);">${r.period}</div></div><span class="grade-pill">${r.score}</span></div>`
+      ).join('');
+    }
+    function calcP3() {
+      const goal = +document.getElementById('pGoal').value || 0;
+      const p1 = +document.getElementById('p1').value || 0;
+      const p2 = +document.getElementById('p2').value || 0;
+      const needed = (goal - p1 * 0.25 - p2 * 0.35) / 0.4;
+      document.getElementById('p3Out').textContent = `${needed.toFixed(2)} / 10`;
+    }
+
+    function renderEventos() {
+      const q = (document.getElementById('eventSearch').value || '').toLowerCase();
+      const saved = JSON.parse(localStorage.getItem('udla360_s1_events') || '[]');
+      const items = EVENTS.filter(e => `${e.name} ${e.place}`.toLowerCase().includes(q));
+      document.getElementById('eventsContainer').innerHTML = items.map(e => {
+        const isSaved = saved.includes(e.id);
+        return `
+          <div class="event-card">
+            <div class="event-banner" style="background:${e.bg};">${e.name}</div>
+            <div class="event-body">
+              <div><strong>Fecha:</strong> ${e.date}</div>
+              <div><strong>Lugar:</strong> ${e.place}</div>
+              <button class="btn-soft" style="margin-top:8px;min-height:38px;" onclick="toggleEvent('${e.id}')">${isSaved ? 'Guardado ✓' : 'Guardar evento'}</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+    function toggleEvent(id) {
+      let saved = JSON.parse(localStorage.getItem('udla360_s1_events') || '[]');
+      saved = saved.includes(id) ? saved.filter(x => x !== id) : [...saved, id];
+      localStorage.setItem('udla360_s1_events', JSON.stringify(saved));
+      renderEventos();
+    }
+
+    if (localStorage.getItem('udla360_s1_coga') === '1') document.body.classList.add('coga');
+    renderWeek(); renderSchedule(); renderTasks(); renderCron(); renderSemestre(); renderHistorial(); renderEventos();
+  </script>
+</body>
+</html>
