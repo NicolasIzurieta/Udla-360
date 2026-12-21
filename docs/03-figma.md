@@ -69,28 +69,28 @@
 - **Qué pasa al tocar cada botón:** Cambia entre Inicio, Acceso QR, Menú, Perfil y Alertas en la barra inferior.
 
 ### Pantalla 10: Inicio con accesos rápidos
-![Inicio con accesos rápidos](figma/inicio-2.png)
+![Inicio con accesos rápidos](figma/Inicio-2.png)
 
 - **Para qué sirve:** Mostrar el acceso rápido a la asignatura activa, registro de asistencia y horario desde la portada.
 - **Textos exactos:** "MIRA DE NUEVO", "Programación II", "Registrar asistencia", "Horario".
 - **Qué pasa al tocar cada botón:** Abre el flujo de asistencia o el horario del día; la barra inferior navega a Inicio, Acceso QR, Menú, Perfil y Alertas.
 
 ### Pantalla 11: Registro de asistencia (QR y código manual)
-![Registro de asistencia](figma/asistencia.png)
+![Registro de asistencia](figma/Asistencia.png)
 
 - **Para qué sirve:** Ofrecer escaneo de QR o entrada manual de 6 dígitos para registrar asistencia en clase.
 - **Textos exactos:** "Escanear código QR", "Escanea el QR del aula para registrar tu asistencia automáticamente", "Ingresar código manualmente", "Introduce el código de 6 dígitos", "Registrar asistencia".
 - **Qué pasa al tocar cada botón:** Activa la cámara para escanear o valida el código numérico ingresado.
 
 ### Pantalla 12: Modal de ingreso de código de asistencia
-![Modal ingreso de código](figma/asistencia-codigo.png)
+![Modal ingreso de código](figma/Asistencia_codigo.png)
 
 - **Para qué sirve:** Permitir escribir el código numérico entregado por el docente en un diálogo modal.
 - **Textos exactos:** "Ingrese el código", "Escribe el código numérico proporcionado por tu docente en el aula.", "Ej. 482910", "Cancelar", "Confirmar".
 - **Qué pasa al tocar cada botón:** Cierra el modal sin guardar ("Cancelar") o envía el código para registrar asistencia ("Confirmar").
 
 ### Pantalla 13: Asistencia confirmada
-![Asistencia confirmada](figma/asistencia-codigo-2.png)
+![Asistencia confirmada](figma/Asistencia_codigo_2.png)
 
 - **Para qué sirve:** Confirmar visualmente que el código de asistencia fue verificado y guardado.
 - **Textos exactos:** "Acceso QR", "Ingresar código", "Escanear código QR", "Ingresar código manualmente", "254678", "Registrar asistencia", "Asistencia registrada", "Código 254678 verificado • Hoy, 02:37 a. m.", "Asistencia confirmada (254678)".
@@ -111,28 +111,28 @@
 - **Qué pasa al tocar cada botón:** Cancela o registra inscripción en clubes disponibles; el botón en conflicto queda deshabilitado.
 
 ### Pantalla 16: Menú de reservas del campus
-![Menú de reservas](figma/menu-reservas.png)
+![Menú de reservas](figma/menu_reservas.png)
 
 - **Para qué sirve:** Centralizar la reserva de canchas deportivas, salas de estudio y citas médicas.
 - **Textos exactos:** "Reservas", "SERVICIOS DEL CAMPUS", "¿Qué deseas reservar hoy?", "CANCHAS DEPORTIVAS", "Reservar cancha", "SALAS DE ESTUDIO", "Reservar sala", "CITAS MÉDICAS", "Agendar cita".
 - **Qué pasa al tocar cada botón:** Abre el formulario correspondiente a canchas, salas o citas médicas.
 
 ### Pantalla 17: Reservar cancha (selección y fecha)
-![Reservar cancha paso 1](figma/reserva-cancha-1.png)
+![Reservar cancha paso 1](figma/reserva_cancha_1.png)
 
 - **Para qué sirve:** Elegir la cancha, fecha en calendario, intervalo horario y cantidad de personas.
 - **Textos exactos:** "RESERVAR CANCHA", "Espacios Deportivos Universitarios", "Seleccionar cancha", "Noviembre 2026", "02:00 - 03:00", "INTERVALO", "Número de personas", "10".
 - **Qué pasa al tocar cada botón:** Cambia mes/día, ajusta hora o cantidad de asistentes, o regresa con la flecha superior.
 
 ### Pantalla 18: Reservar cancha (motivo y confirmación)
-![Reservar cancha paso 2](figma/reserva-cancha-2.png)
+![Reservar cancha paso 2](figma/reserva_cancha_2.png)
 
 - **Para qué sirve:** Completar el motivo de la reserva y confirmar la solicitud de cancha.
 - **Textos exactos:** "02:00 - 03:00", "INTERVALO", "Número de personas", "10", "Motivo de la reserva", "Reservar cancha".
 - **Qué pasa al tocar cada botón:** Guarda la reserva en el flujo/estado local y muestra confirmación (revisar el bug del botón rojo persistente detectado en pruebas).
 
 ### Pantalla 19: Beneficios UDLA
-![Beneficios UDLA](figma/beneficios-2.png)
+![Beneficios UDLA](figma/beneficios_2.png)
 
 - **Para qué sirve:** Buscar convenios, descuentos y categorías de beneficios estudiantiles.
 - **Textos exactos:** "Beneficios UDLA", "Buscar convenio, marca o categoría...", "EMPRESAS MÁS VISITADAS", "McDonald's", "15% DCTO", "Cinemark", "Entradas $3.50", "CATEGORÍAS DE BENEFICIOS", "Gastronomía", "Educación", "Tu comunidad, más beneficios", "Ver beneficio".
@@ -146,35 +146,35 @@
 - **Qué pasa al tocar cada botón:** Permite desplazarse entre meses del calendario institucional.
 
 ### Pantalla 21: Calendario académico (octubre – diciembre 2026)
-![Calendario académico 2](figma/calendario-2.png)
+![Calendario académico 2](figma/calendario_2.png)
 
 - **Para qué sirve:** Revisar retroalimentación de progresos, feriados (Difuntos, Fundación de Quito) y cierre/asentamiento de notas.
 - **Textos exactos:** "10 OCTUBRE", "11 NOVIEMBRE", "12 DICIEMBRE", "2026", "CALENDARIO ACADÉMICO 2027-10", "MAPA DE COLORES".
 - **Qué pasa al tocar cada botón:** Permite avanzar o retroceder por los meses del semestre.
 
 ### Pantalla 22: Malla curricular y avance académico
-![Malla curricular](figma/malla-curricular.png)
+![Malla curricular](figma/Malla_curicular.png)
 
 - **Para qué sirve:** Visualizar las asignaturas por semestre y el avance del plan de estudios.
 - **Textos exactos:** "Malla Curricular", "Avance Académico", "Semestre No 1", "APRENDIZ ESTRATEGIC Y LIDERAZGO", "MATEMATICAS DISCRETAS I", "CALCULO I", "ALGORITMOS", "INT. INGENIERIA DE SOFTWARE", "COMUNICACION EFECTIVA", "Semestre No 2", "Actualizado el 29/07/2026".
 - **Qué pasa al tocar cada botón:** Desplaza horizontalmente entre semestres o regresa con la flecha superior.
 
 ### Pantalla 23: Prácticas preprofesionales (inicio)
-![Prácticas preprofesionales](figma/registro-empresas.png)
+![Prácticas preprofesionales](figma/registro_empresas.png)
 
 - **Para qué sirve:** Iniciar el registro de una empresa para prácticas preprofesionales.
 - **Textos exactos:** "Prácticas Preprofesionales", "Registrar empresa", "Agregar Empresa", "Actualizado el 22/11/2026".
 - **Qué pasa al tocar cada botón:** Abre el formulario de registro de empresa ("Agregar Empresa") o navega por la barra inferior.
 
 ### Pantalla 24: Formulario de registro de empresa (parte 1)
-![Registro de empresa 1](figma/registro-empresas-2.png)
+![Registro de empresa 1](figma/registro_empresas_2.png)
 
 - **Para qué sirve:** Capturar datos generales de la empresa y del responsable de contacto.
 - **Textos exactos:** "Registrar empresa", "Formulario de registro", "*Campos obligatorios", "Nombre de la empresa*", "RUC*", "País*", "Provincia*", "Teléfono*", "Dirección*", "Area de trabajo*", "Persona encargada:", "Nombre y Apellido*", "Cargo*", "Teléfono de contacto*".
 - **Qué pasa al tocar cada botón:** Permite completar campos obligatorios y continuar desplazándose por el formulario.
 
 ### Pantalla 25: Formulario de registro de empresa (parte 2 y adjunto)
-![Registro de empresa 2](figma/registro-empresas-3.png)
+![Registro de empresa 2](figma/registro_empresas_3.png)
 
 - **Para qué sirve:** Completar datos de contacto, adjuntar un PDF opcional y enviar la solicitud de empresa.
 - **Textos exactos:** "Registrar empresa", "Dirección*", "Autocompletar", "Persona encargada:", "Nombre y Apellido*", "Cargo*", "Teléfono de contacto*", "Correo electrónico*", "En este espacio puedes cargar un archivo PDF adjunto (opcional) donde podrás colocar información relevante que solicite tu coordinador.", "Archivo", "Enviar".
@@ -188,28 +188,28 @@
 - **Qué pasa al tocar cada botón:** Filtra convenios o abre el detalle de descuento de la marca seleccionada.
 
 ### Pantalla 27: Solicitudes estudiantiles
-![Solicitudes académicas](figma/solicitudes-academicas.png)
+![Solicitudes académicas](figma/Solicitudes_academicas.png)
 
 - **Para qué sirve:** Acceder a los trámites de confirmación de pagos y convalidación de idiomas.
 - **Textos exactos:** "Menú", "Solicitudes estudiantes", "Confirmación de pagos", "Convalidación de idiomas".
 - **Qué pasa al tocar cada botón:** Abre el módulo de confirmación de pagos o el de convalidación de idiomas.
 
 ### Pantalla 28: Confirmación de pago
-![Confirmación de pago](figma/confirmacion-de-pagos.png)
+![Confirmación de pago](figma/confirmacion_de_pagos.png)
 
 - **Para qué sirve:** Iniciar o consultar una solicitud de confirmación de pago (vista base/en construcción).
 - **Textos exactos:** "Confirmación de Pago", "Nueva solicitud".
 - **Qué pasa al tocar cada botón:** Inicia una nueva solicitud de confirmación de pago o vuelve atrás.
 
 ### Pantalla 29: Convalidación de idiomas
-![Convalidación de idiomas](figma/convalidacion-de-idiomas.png)
+![Convalidación de idiomas](figma/convalidacion_de_idiomas.png)
 
 - **Para qué sirve:** Iniciar o consultar una solicitud de convalidación de idiomas (vista base/en construcción).
 - **Textos exactos:** "Convalidación de Idiomas", "Nueva solicitud".
 - **Qué pasa al tocar cada botón:** Inicia una nueva solicitud de convalidación de idiomas o vuelve atrás.
 
 ### Pantalla 30: Mi Carrera (accesos principales)
-![Mi Carrera](figma/mi-carrera.png)
+![Mi Carrera](figma/mi_carrera.png)
 
 - **Para qué sirve:** Acceder directamente a la malla curricular y al módulo de prácticas preprofesionales.
 - **Textos exactos:** "Mi Carrera", "Malla Curricular", "Prácticas pre profesoionales".
@@ -347,6 +347,27 @@
 - **Para qué sirve:** Completar la última pregunta, añadir un comentario opcional y enviar la evaluación.
 - **Textos exactos:** "05 Brinda retroalimentación útil en las evaluaciones.", "Comentarios adicionales para el docente", "Opcional", "Añadir comentario de ejemplo", "Toca para probar el campo en el prototipo.", "Enviar evaluación".
 - **Qué pasa al tocar cada botón:** Registra el comentario de prueba y envía la evaluación docente.
+
+### Pantalla 50: Perfil de usuario
+![Perfil](figma/perfil.png)
+
+- **Para qué sirve:** Consultar y editar los datos de contacto del estudiante, acceder al QR de servicios, soporte, información general y cerrar sesión.
+- **Textos exactos:** "Estudiante", "Datos de contacto:", "QR de servicios", "Ayuda y soporte", "Información general", "Cerrar sesión", "Ambiente: PROD", "Versión: 1.2.3 (167)".
+- **Qué pasa al tocar cada botón:** Permite editar los datos de contacto, abrir el QR de servicios, soporte, información general o cerrar sesión; la barra inferior navega a Inicio, Acceso QR, Menú, Perfil y Alertas.
+
+### Pantalla 51: Acceso QR (credencial digital dinámica)
+![Acceso QR](figma/acceso-qr.jpg)
+
+- **Para qué sirve:** Mostrar el código QR temporal del estudiante para acceso al campus y servicios, con actualización por deslizamiento y barra de expiración.
+- **Textos exactos:** "Desliza para actualizar el QR", "29 s".
+- **Qué pasa al tocar cada botón:** Al deslizar hacia abajo se regenera el código QR y reinicia el contador de tiempo; la barra inferior mantiene la navegación principal.
+
+### Pantalla 52: Calendario académico (enero – marzo 2027)
+![Calendario académico 3](figma/calendario-3.png)
+
+- **Para qué sirve:** Consultar las fechas de cierre del período 2027-10 (receso, evaluación docente, Progreso 3, exámenes de recuperación, Carnaval) e inicio de matrículas y clases del período 2027-20.
+- **Textos exactos:** "01 ENERO", "02 FEBRERO", "03 MARZO", "2027", "CALENDARIO ACADÉMICO 2027-10", "MAPA DE COLORES".
+- **Qué pasa al tocar cada botón:** Permite desplazarse por los meses del calendario institucional.
 
 ## Cambios del P2 respecto a la interfaz original
 
