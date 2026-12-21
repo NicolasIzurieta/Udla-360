@@ -20,7 +20,7 @@ Estos factores pueden llegar a ser causa de varias molestias al momento de trata
   H1 - Seguimiento de deberes
   H5 - Consulta de calificaciones (nota: en el taller ágil figura como H6)
   H8 - Encontrar un evento
-- **Captura:** TODO: subir a `docs/figma/original.png` y enlazarla aquí: `![Interfaz original](figma/original.png)`[cite: 1, 45]
+- **Captura:** TODO: subir a `docs/figma/Inicio.png` y enlazarla aquí: `![[Interfaz original](figma/Inicio.png)](https://github.com/felipanther/Udla-360/blob/main/docs/figma/Inicio.png)`[cite: 1, 45]
 
 ## Qué significa "funcionando" en este proyecto
 
