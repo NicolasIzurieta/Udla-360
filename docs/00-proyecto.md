@@ -1,16 +1,25 @@
 # 00. El proyecto
 
-## Nombre de la aplicación
+## App UDLA 3.0
 
 TODO: el nombre que aparece en su Figma.
 
 ## El problema
-hola mundo 
+La aplicación: UDLA+ 2.0, presenta varios problemas en su diseño de interfaz y funcionamiento, donde a partir de un diagnostico interno se identifico que:
+- El menú se encuentra desordenado dando como consecuente una carga cognitiva por opciones dispersas sin jerarquía clara
+- A través de la información que brinda la aplicación se registra cierta dificultad para ubicar específicamente las aulas de clase, subsuelos y laboratorios
+- La aplicación no brinda de información sobre las rutas ni ubicación en tiempo real de los Inter campus universiarios
+- Una cierta mayoria de opciones funcionan redirigiendo a un explorador web en lugar de realizarse en la misma aplicación, esto no contrasta demasiado con la interfaz principal. 
+Estos factores pueden llegar a ser causa de varias molestias al momento de tratar tener una experiencia universitaria confiable, esto empeora al ser de nuevo ingreso, esto se reafirma en previas experiencias de los integrantes del grupo.
 
 ## La interfaz original
 
-- **Qué es:** TODO: sitio, app o máquina, con su enlace si existe.
-- **Tarea principal que evaluamos:** TODO: la tarea de las pruebas del P2 (por ejemplo, "reservar un cubículo para hoy").
+- Es una aplicación institucional utilizada por la Universidad de las Americas y que brinda acceso al servicio de desarrollo académico de esta misma.
+- Sprint 1:
+  Objetivos: Entregar el seguimiento de deberes, la consulta de calificaciones/PGA y el descubrimiento de eventos universitarios 
+  H1 - Seguimiento de deberes
+  H5 - Consulta de calificaciones
+  H8 - Encontrar un evento
 - **Captura:** TODO: subir a `docs/figma/original.png` y enlazarla aquí: `![Interfaz original](figma/original.png)`
 
 ## Qué significa "funcionando" en este proyecto
