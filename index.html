@@ -3,37 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UDLA 360 — Prototipo Unificado</title>
+  <title>UDLA 360 — Portal Estudiantil Unificado</title>
   <style>
     :root {
       --primary: #8f0000;
+      --primary-dark: #5a0e20;
+      --primary-soft: #f6e8ec;
       --on-primary: #ffffff;
       --surface: #ffffff;
       --surface-alt: #f6f1f1;
       --on-surface: #222222;
-      --on-surface-muted: #555555;
-      --line: #cccccc;
+      --muted: #555555;
+      --line: #d6c8cc;
       --success: #2e7d32;
+      --success-bg: #edf7ed;
       --error: #c62828;
+      --error-bg: #fdecea;
       --focus: #1565c0;
-      --frame: #222222;
+      --frame: #1c1c1e;
       --backdrop: #e6e6e6;
+      --font-scale: 1;
     }
-    * { box-sizing: border-box; }
+    body.coga {
+      --font-scale: 1.12;
+      --line: #8f7e83;
+      --surface-alt: #fdfbfb;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       min-height: 100vh;
       display: grid;
       place-items: center;
+      padding: 12px;
       background: var(--backdrop);
-      font-family: Arial, sans-serif;
-      font-size: 18px;
-      line-height: 1.5;
+      font-family: Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       color: var(--on-surface);
+      font-size: calc(15px * var(--font-scale));
+      line-height: 1.45;
     }
     .phone-frame {
       width: 390px;
       height: 844px;
+      max-height: 96vh;
       border: 12px solid var(--frame);
       border-radius: 44px;
       background: var(--surface-alt);
@@ -41,26 +53,53 @@
       flex-direction: column;
       overflow: hidden;
       position: relative;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 22px 55px rgba(0,0,0,0.28);
     }
     header {
-      background: var(--primary);
-      color: var(--on-primary);
-      padding: 14px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-shrink: 0;
     }
+    .hdr-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     header h1 {
       margin: 0;
-      font-size: 18px;
-      line-height: 1.25;
+      font-size: calc(17px * var(--font-scale));
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .icon-btn {
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill {
+      min-height: 38px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
     }
     main {
       flex: 1;
       overflow-y: auto;
-      padding: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -70,320 +109,189 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .soft-box {
+      background: var(--primary-soft);
+      border: 1px solid #e3cbd2;
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .hero-naab {
+      background: linear-gradient(155deg, #e12131 0%, #9b0c20 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .hero-cine {
+      background: #f7d117;
+      color: #111;
+      border-radius: 18px;
       padding: 16px;
+      text-align: center;
+    }
+    .banner-course {
+      background: linear-gradient(120deg, #1d242b, #8f0000);
+      color: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      font-weight: 700;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tile {
+      min-height: 68px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px;
+      cursor: pointer;
     }
     .btn-primary {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 12px;
+      border: none;
       background: var(--primary);
       color: var(--on-primary);
-      border: none;
-      border-radius: 8px;
-      min-height: 48px;
-      padding: 10px 14px;
-      font-size: 16px;
       font-weight: 700;
+      font-size: calc(14px * var(--font-scale));
       cursor: pointer;
-      width: 100%;
     }
-    .btn-secondary {
-      background: var(--surface);
+    .btn-primary.saved { background: var(--success); }
+    .btn-outline {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 12px;
+      border: 1.5px solid var(--primary);
+      background: #fff;
       color: var(--primary);
-      border: 2px solid var(--primary);
-      border-radius: 8px;
-      min-height: 44px;
-      padding: 8px 12px;
-      font-size: 16px;
       font-weight: 700;
+      font-size: calc(14px * var(--font-scale));
       cursor: pointer;
-      width: 100%;
     }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #faf7f8;
+      border: 1px solid #eadde0;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .tabs-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .tabs-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
     .tab-btn {
-      min-height: 44px;
-      border-radius: 8px;
+      min-height: 40px;
       border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--on-surface);
-      font-size: 14px;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
-    .tab-btn.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
-    .status-msg {
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 16px;
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .day-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .day-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 2px;
+      background: var(--primary-soft);
+      font-size: 10px;
       font-weight: 700;
+      cursor: pointer;
+    }
+    .day-btn.active { background: var(--primary); color: #fff; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-day {
+      min-height: 34px;
+      border: none;
+      border-radius: 999px;
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cal-day.active { background: var(--primary); color: #fff; }
+    .meter { height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .meter > div { height: 100%; background: var(--primary); }
+    .task-card {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .task-card.urgent { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); }
+    .task-card.done { opacity: 0.65; text-decoration: line-through; background: var(--success-bg); }
+    .club-conflict { background: #dedede; opacity: 0.78; }
+    .qr-box {
+      width: 210px;
+      height: 210px;
+      margin: 0 auto;
+      border: 2px solid #222;
+      border-radius: 16px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .status-box {
+      padding: 12px;
+      border-radius: 12px;
       border: 2px solid var(--success);
       color: var(--success);
-      background: #edf7ed;
+      background: var(--success-bg);
+      font-weight: 700;
+      font-size: 13px;
+      display: none;
     }
-    .error-msg {
-      border-color: var(--error);
-      color: var(--error);
-      background: #fdecea;
+    .status-box.err { border-color: var(--error); color: var(--error); background: var(--error-bg); }
+    input, select, textarea {
+      width: 100%;
+      min-height: 44px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: calc(14px * var(--font-scale));
+      background: #fff;
+      color: var(--on-surface);
+    }
+    .scale-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+    .scale-btn {
+      min-height: 42px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .scale-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .avatar-ring {
+      width: 80px;
+      height: 80px;
+      border-radius: 999px;
+      border: 5px solid var(--primary);
+      border-right-color: #e5e7eb;
+      margin: 0 auto 8px;
     }
     nav.bottom-nav {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      background: var(--surface);
-      border-top: 1px solid var(--line);
-    }
-    nav.bottom-nav button {
-      min-height: 52px;
-      border: none;
-      background: transparent;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--on-surface-muted);
-      cursor: pointer;
-    }
-    nav.bottom-nav button.active { color: var(--primary); background: var(--surface-alt); }
-    .modal-backdrop {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 20;
-    }
-    .modal-backdrop.open { display: flex; }
-    input, select {
-      width: 100%;
-      min-height: 44px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 16px;
-      margin-top: 6px;
-    }
-    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-  </style>
-</head>
-<body>
-  <div class="phone-frame" data-vista="celular" role="application" aria-label="App Universitaria UDLA">
-    <header>
-      <h1 id="headerTitle">Inicio</h1>
-      <button type="button" onclick="openCodeModal()" style="min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #fff;background:transparent;color:#fff;font-weight:700;cursor:pointer;">Código</button>
-    </header>
-
-    <main>
-      <!-- 1. Inicio -->
-      <section class="screen active" data-pantalla="inicio">
-        <div class="card">
-          <strong>MIRA DE NUEVO</strong>
-          <p>Programación II</p>
-          <button class="btn-primary" onclick="go('asistencia')">Registrar asistencia</button>
-        </div>
-        <button class="btn-secondary" onclick="go('menu')">Ir a Menú</button>
-        <button class="btn-secondary" onclick="go('horario')">Horario</button>
-      </section>
-
-      <!-- 2. Menú -->
-      <section class="screen" data-pantalla="menu">
-        <div class="card">
-          <strong>ACADÉMICO</strong>
-          <p>Cálculo de progreso · Evaluación docente · Mi carrera · Calendario académico · Consulta de notas</p>
-          <button class="btn-primary" onclick="go('horario')">Horario y tareas</button>
-        </div>
-        <div class="card">
-          <strong>VIDA UNIVERSITARIA &amp; SERVICIOS</strong>
-          <p>Eventos · Clubs · Reservas · Tutorías · Solicitud estudiante</p>
-          <button class="btn-secondary" onclick="go('reservas')">Abrir Reservas / Tutorías</button>
-        </div>
-      </section>
-
-      <!-- 3. Horario y tareas -->
-      <section class="screen" data-pantalla="horario">
-        <div class="tabs">
-          <button class="tab-btn active" data-sub="horario" onclick="setSubTab('horario')">Horario</button>
-          <button class="tab-btn" data-sub="tareas" onclick="setSubTab('tareas')">Tareas</button>
-          <button class="tab-btn" data-sub="cronograma" onclick="setSubTab('cronograma')">Cronograma</button>
-        </div>
-        <div id="sub-horario" class="card">
-          <strong>Noviembre · D-PROGRAMACION II</strong>
-          <p>09:10 11:15 · UPO|106 · BERNARDA SANDOVAL · Presencial</p>
-          <button class="btn-primary" onclick="go('clase')">Ver detalle de clase</button>
-        </div>
-        <div id="sub-tareas" class="card" style="display:none;">
-          <strong>75% Del Día</strong>
-          <ul id="taskList" style="padding-left:18px;margin:8px 0;"></ul>
-          <input id="newTaskInput" type="text" placeholder="+ Tarea Nueva" />
-          <button class="btn-primary" style="margin-top:8px;" onclick="addTask()">+ Tarea Nueva</button>
-        </div>
-        <div id="sub-cronograma" class="card" style="display:none;">
-          <strong>Seguimiento Semanal</strong>
-          <p>17 oct, 2026 · Taller #1 · Aviso tempr. · Invs.</p>
-        </div>
-      </section>
-
-      <!-- 4. Detalle de clase -->
-      <section class="screen" data-pantalla="clase">
-        <div class="card">
-          <strong>PROGRAMACIÓN</strong>
-          <p>36 sesiones restantes de 48</p>
-          <p>Recuerda que si superas el 20% de faltas en una materia no podrás acceder al examen de recuperación.</p>
-          <p>D-PROBABILIDADES Y ESTADISTICA · 13,64%</p>
-          <button class="btn-primary" onclick="go('ubicacion')">Ver ruta al salón</button>
-        </div>
-      </section>
-
-      <!-- 5. Ubicación de clase y ruta -->
-      <section class="screen" data-pantalla="ubicacion">
-        <div class="card">
-          <strong>Ubicación de Clase y Ruta</strong>
-          <p>Materia: Química Orgánica II (14:00 - 15:30)</p>
-          <p>Destino: Aula -320 (Subsuelo 3)</p>
-          <p>Estado: Comienza en 45 minutos</p>
-          <p>Tiempo estimado de llegada: 4 minutos.</p>
-          <button class="btn-primary" onclick="go('bus')">Ver Rastreador de Bus</button>
-        </div>
-      </section>
-
-      <!-- 6. Rastreador de bus -->
-      <section class="screen" data-pantalla="bus">
-        <div class="card">
-          <strong>Rastreador de Bus</strong>
-          <p>Ruta bus a granados · Llegando en 5 min</p>
-          <p>Estacionamiento de busetas en universidad</p>
-          <button class="btn-primary" onclick="go('asistencia')">Ir a Acceso QR / Asistencia</button>
-        </div>
-      </section>
-
-      <!-- 7. Asistencia (Entrada dual QR + código de 6 dígitos) -->
-      <section class="screen" data-pantalla="asistencia">
-        <div class="card">
-          <strong>Escanear código QR</strong>
-          <p>Escanea el QR del aula para registrar tu asistencia automáticamente</p>
-          <button class="btn-secondary" onclick="confirmAttendance('QR-AULA')">Simular escaneo QR</button>
-        </div>
-        <div class="card">
-          <strong>Ingresar código manualmente</strong>
-          <input id="codeInput" type="text" maxlength="6" inputmode="numeric" placeholder="Introduce el código de 6 dígitos" />
-          <button class="btn-primary" style="margin-top:8px;" onclick="submitManualCode()">Registrar asistencia</button>
-        </div>
-        <div id="attendanceFeedback" class="status-msg" style="display:none;"></div>
-      </section>
-
-      <!-- 8. Reservas y tutorías -->
-      <section class="screen" data-pantalla="reservas">
-        <div class="card">
-          <strong>Reservas</strong>
-          <p>SERVICIOS DEL CAMPUS · ¿Qué deseas reservar hoy?</p>
-          <p>Reservar cancha · Reservar sala · Agendar cita · Tutorías</p>
-          <button class="btn-primary" onclick="go('perfil')">Ir a Perfil</button>
-        </div>
-      </section>
-
-      <!-- 9. Perfil -->
-      <section class="screen" data-pantalla="perfil">
-        <div class="card">
-          <strong>Estudiante</strong>
-          <p>Datos de contacto: · QR de servicios · Ayuda y soporte · Información general · Cerrar sesión</p>
-          <p>Ambiente: PROD · Versión: 1.2.3 (167)</p>
-        </div>
-      </section>
-
-      <!-- 10. Alertas -->
-      <section class="screen" data-pantalla="alertas">
-        <div class="card">
-          <strong>Alertas</strong>
-          <p>Sin alertas críticas nuevas. Revisa entregas en Horario y tareas.</p>
-        </div>
-      </section>
-    </main>
-
-    <nav class="bottom-nav" aria-label="Navegación principal">
-      <button type="button" class="active" data-nav="inicio" onclick="go('inicio')">Inicio</button>
-      <button type="button" data-nav="asistencia" onclick="go('asistencia')">Acceso QR</button>
-      <button type="button" data-nav="menu" onclick="go('menu')">Menú</button>
-      <button type="button" data-nav="perfil" onclick="go('perfil')">Perfil</button>
-      <button type="button" data-nav="alertas" onclick="go('alertas')">Alertas</button>
-    </nav>
-
-    <div id="codeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="card" style="width:100%;">
-        <strong id="modalTitle">Ingrese el código</strong>
-        <p style="font-size:16px;margin:6px 0;">Escribe el código numérico proporcionado por tu docente en el aula.</p>
-        <input id="modalCodeInput" type="text" maxlength="6" inputmode="numeric" placeholder="Ej. 482910" />
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
-          <button type="button" class="btn-secondary" onclick="closeCodeModal()">Cancelar</button>
-          <button type="button" class="btn-primary" onclick="confirmModalCode()">Confirmar</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const TITLES = {
-      inicio: 'Inicio', menu: 'Menú', horario: 'Horario y tareas', clase: 'Detalle de clase',
-      ubicacion: 'Ubicación de clase y ruta', bus: 'Rastreador de bus', asistencia: 'Acceso QR',
-      reservas: 'Reservas', perfil: 'Perfil', alertas: 'Alertas'
-    };
-    const STORAGE_KEY = 'udla360_tasks_v1';
-    const defaultTasks = [
-      'Trabajo Grupal – Vida001 (Entrega: HOY)',
-      'Taller #1 – Cálculo I',
-      'Investigación bytes – Algoritmos',
-      'Invs. Jerarquias – Int.Software'
-    ];
-
-    function go(name) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.dataset.pantalla === name));
-      document.getElementById('headerTitle').textContent = TITLES[name] || 'UDLA 360';
-      document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
-    }
-    function setSubTab(sub) {
-      ['horario', 'tareas', 'cronograma'].forEach(k => {
-        document.getElementById('sub-' + k).style.display = k === sub ? 'block' : 'none';
-      });
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
-    }
-    function loadTasks() {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      const items = Array.isArray(saved) && saved.length ? saved : defaultTasks;
-      const ul = document.getElementById('taskList');
-      ul.innerHTML = items.map(t => `<li>${t}</li>`).join('');
-    }
-    function addTask() {
-      const input = document.getElementById('newTaskInput');
-      const val = input.value.trim();
-      if (!val) return;
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || [...defaultTasks];
-      saved.push(val);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-      input.value = '';
-      loadTasks();
-    }
-    function openCodeModal() { document.getElementById('codeModal').classList.add('open'); }
-    function closeCodeModal() { document.getElementById('codeModal').classList.remove('open'); }
-    function confirmModalCode() {
-      const val = document.getElementById('modalCodeInput').value.trim();
-      closeCodeModal();
-      submitCodeValue(val);
-    }
-    function submitManualCode() { submitCodeValue(document.getElementById('codeInput').value.trim()); }
-    function submitCodeValue(code) {
-      const box = document.getElementById('attendanceFeedback');
-      box.style.display = 'block';
-      if (!/^\d{6}$/.test(code)) {
-        box.className = 'status-msg error-msg';
-        box.textContent = 'Error: ingresa un código numérico de 6 dígitos.';
-        return;
-      }
-      confirmAttendance(code);
-    }
-    function confirmAttendance(code) {
-      go('asistencia');
-      const box = document.getElementById('attendanceFeedback');
-      box.style.display = 'block';
-      box.className = 'status-msg';
-      const hora = new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' });
-      box.textContent = `Asistencia registrada · Código ${code} verificado • Hoy, ${hora}`;
-    }
-    loadTasks();
-  </script>
-</body>
-</html>
+      
