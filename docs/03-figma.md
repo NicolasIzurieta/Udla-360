@@ -7,13 +7,6 @@
 - **Ejecución local:** Abre cualquiera de los archivos `.html` directamente en un navegador (Google Chrome, Edge, etc.).
 - **Enlace al archivo de Figma** (respaldo visual, con permiso de vista): https://www.figma.com/make/oW2j8S9rtYNiQRghl9B37W/App-Universitaria-UDLA?t=W2YOHBCQVJETJOj0-1
 - **Flujo principal** (en orden): Inicio → Menú → Horario y tareas → Detalle de clase → Ubicación de clase y ruta → Rastreador de bus
-```[cite: 2, 3, 4, 5]
-
-*(Dejé `%20` en los espacios de los nombres de archivo para que los enlaces funcionen sin romperse en GitHub.)*
-
-El resto del archivo (`## Pantallas` con tus 52 capturas y la tabla `## Cambios del P2 respecto a la interfaz original`) **déjalo exactamente igual**[cite: 2].
-
-<FollowUp label="¿Quieres que agregue también una tabla rápida comparando qué pantallas cubre cada HTML?" query="Agrega una tabla compacta comparando qué pantallas y módulos incluye cada uno de los tres archivos HTML para ponerla en 03-figma.md."/>
 
 ## Pantallas
 
