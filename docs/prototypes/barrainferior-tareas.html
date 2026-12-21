@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UDLA+ — Prototipo Interactivo Unificado</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    // Paleta exacta extraída de las capturas y app_udla_unificada (5)_2.html
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: {
+            udla: {
+              dark: '#5A0E20',
+              primary: '#6C1327',
+              light: '#8A1538',
+              soft: '#F5E8EC',
+              card: '#E6D6DB',
+              bg: '#F4EEF0',
+              border: '#DFC9D0',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #3d121d 0%, #1c090e 100%);
+    }
+    @media (min-width: 640px) {
+      #iphoneOuterShell {
+        position: relative; width: 412px; height: min(864px, 95vh); padding: 12px; border-radius: 56px;
+        background: linear-gradient(145deg, #3f3b3e 0%, #1d1b1d 35%, #111012 72%, #322e31 100%);
+        box-shadow: 0 34px 90px rgba(0,0,0,0.75), inset 0 0 0 1.5px rgba(255,255,255,0.24), inset 0 0 0 4px rgba(10,10,12,0.96);
+      }
+      #phoneFrame { border-radius: 44px; }
+      .iphone-hw-btn, .iphone-home-bar { display: block; }
+    }
+    @media (max-width: 639px) {
+      #iphoneOuterShell { width: 100vw; height: 100dvh; padding: 0; }
+      #phoneFrame { border-radius: 0; }
+      .iphone-hw-btn, .iphone-home-bar { display: none; }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes scanLaser {
+      0%, 100% { transform: translateY(0%); }
+      50% { transform: translateY(165px); }
+    }
+    .animate-scan { animation: scanLaser 2.2s ease-in-out infinite; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-sheet { animation: fadeSlideUp 0.22s ease-out forwards; }
+
+    @keyframes dashMove { to { stroke-dashoffset: -24; } }
+    .route-dash { stroke-dasharray: 6 4; animation: dashMove 1.1s linear infinite; }
+
+    /* Patrón de ondas rojas de Inicio-principal.jpg */
+    .naab-pattern {
+      background-color: #d91c2b;
+      background-image:
+        repeating-radial-gradient(circle at 82% 18%, rgba(255,255,255,0.08) 0, rgba(255,255,255,0.08) 2px, transparent 2px, transparent 16px),
+        linear-gradient(165deg, #e12131 0%, #b51224 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full flex items-center justify-center sm:p-4 overflow-hidden">
+
+  <div id="iphoneOuterShell" class="select-none">
+    <!-- Botones físicos laterales -->
+    <div class="iphone-hw-btn absolute -left-[3.5px] top-[120px] w-[3.5px] h-[28px] rounded-l-[3px] bg-gradient-to-b from-[#555053] via-[#272427] to-[#413d40]"></div>
+    <div class="iphone-hw-btn absolute -left-[3.5px] top-[170px] w-[3.5px] h-[54px] rounded-l-[3px] bg-gradient-to-b from-[#555053] via-[#272427] to-[#413d40]"></div>
+    <div class="iphone-hw-btn absolute -left-[3.5px] top-[238px] w-[3.5px] h-[54px] rounded-l-[3px] bg-gradient-to-b from-[#555053] via-[#272427] to-[#413d40]"></div>
+    <div class="iphone-hw-btn absolute -right-[3.5px] top-[196px] w-[3.5px] h-[84px] rounded-r-[3px] bg-gradient-to-b from-[#555053] via-[#272427] to-[#413d40]"></div>
+
+    <!-- PANTALLA INTERNA DEL DISPOSITIVO -->
+    <div id="phoneFrame" class="relative w-full h-full bg-udla-bg flex flex-col overflow-hidden">
+
+      <!-- Barra de estado superior -->
+      <div class="flex items-center justify-between px-6 pt-2.5 pb-1.5 bg-udla-dark text-white text-[11px] font-bold shrink-0 z-30">
+        <span id="statusClock" class="w-12 text-left tracking-tight">2:16</span>
+        <div class="w-[100px] h-[22px] bg-[#08080A] rounded-full mx-auto flex items-center justify-between px-3 ring-1 ring-white/10">
+          <span class="w-2 h-2 rounded-full bg-[#15171E]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#0F172A] border border-blue-400/25 flex items-center justify-center"><span class="w-1 h-1 rounded-full bg-blue-500/70"></span></span>
+        </div>
+        <div class="w-14 flex items-center justify-end gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M2 22h20V2L2 22z"/></svg>
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-4.9-2.3c2.7-2.7 7.1-2.7 9.8 0l1.4-1.4c-3.5-3.5-9.1-3.5-12.6 0l1.4 1.4zm-2.8-2.8c4.3-4.3 11.2-4.3 15.5 0l1.4-1.4c-5-5-13.2-5-18.3 0l1.4 1.4z"/></svg>
+          <div class="w-5 h-2.5 border border-white/85 rounded-[3px] p-[1px] flex items-center"><div class="w-3.5 h-full bg-white rounded-[1px]"></div></div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- VIEWPORT PRINCIPAL DE PANTALLAS                                     -->
+      <!-- =================================================================== -->
+      <main id="screenViewport" class="relative flex-1 overflow-hidden bg-udla-bg">
+
+        <!-- =============================================================== -->
+        <!-- 1. INICIO (Capturas: Inicio-principal.jpg + Inicio flecha.png)  -->
+        <!-- =============================================================== -->
+        <section id="screen-inicio" data-screen="inicio" class="screen-view absolute inset-0 flex flex-col">
+          <!-- Carrusel principal -->
+          <div id="homeCarousel" class="relative flex-1 overflow-hidden">
+            <div id="carouselTrack" class="flex h-full w-full transition-transform duration-500 ease-out">
+
+              <!-- SLIDE 1: NAAB NOS VISITA (Inicio-principal.jpg) -->
+              <div class="w-full h-full shrink-0 naab-pattern relative flex flex-col justify-between p-6 text-white overflow-hidden">
+                <div class="flex flex-col items-center pt-1 z-10">
+                  <!-- Caligrafía UDLA estilizada -->
+                  <svg viewBox="0 0 220 75" class="w-40 h-14 fill-white drop-shadow">
+                    <path d="M22 48 C18 60, 28 65, 42 52 L55 36 C50 52, 54 62, 68 50 L88 26 C82 44, 78 58, 92 56 C104 54, 114 38, 118 22 C121 10, 114 8, 108 18 L94 52 C106 58, 124 44, 146 12 C140 28, 128 52, 134 58 C142 64, 166 44, 174 36 C168 48, 162 56, 174 56 C186 56, 198 44, 190 36 C182 28, 164 42, 164 52" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M132 54 Q175 46 208 50" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+                  </svg>
+                  <span class="text-xs font-extrabold tracking-tight text-white -mt-1">Universidad de Las Américas</span>
+                </div>
+
+                <!-- Tarjeta negra NAAB + Tarjeta blanca WASC -->
+                <div class="relative z-10 my-auto -mx-6">
+                  <div class="relative bg-[#0B0B0D] text-white pl-7 pr-8 py-5 w-[84%] shadow-xl">
+                    <div class="text-[46px] font-black tracking-wider leading-none">NAAB</div>
+                    <div class="text-lg font-extrabold tracking-wide mt-1">NOS VISITA</div>
+                    <div class="w-0 h-0 border-l-[16px] border-l-transparent border-t-[18px] border-t-[#0B0B0D] absolute right-4 -bottom-4"></div>
+                  </div>
+                  <div class="bg-white text-gray-900 ml-10 mr-0 pl-6 pr-6 py-5 shadow-2xl -mt-1">
+                    <h2 class="text-[19px] font-extrabold leading-snug text-gray-900">
+                      Evalúa nuestra Carrera de Arquitectura
+                    </h2>
+                    <p class="text-[13px] text-gray-700 mt-2 leading-snug font-medium">
+                      Únicos en Ecuador, gracias a nuestra acreditación WASC
+                    </p>
+                  </div>
+                </div>
+
+                <div class="text-center pb-8 z-10">
+                  <p class="text-lg font-extrabold leading-tight">Del 15 al 18</p>
+                  <p class="text-xl font-black tracking-wide leading-tight">de NOVIEMBRE</p>
+                </div>
+              </div>
+
+              <!-- SLIDE 2: MIRA DE NUEVO (Inicio flecha.png) -->
+              <div class="w-full h-full shrink-0 bg-[#F7D117] relative flex flex-col justify-between items-center p-6 text-gray-900 overflow-hidden">
+                <div class="w-full flex flex-col items-center justify-center mt-2">
+                  <svg viewBox="0 0 300 220" class="w-64 h-48">
+                    <path d="M58 145 L72 34 L94 20 L84 140 Z" fill="#111111"/>
+                    <path d="M242 135 L218 16 L198 30 L218 130 Z" fill="#111111"/>
+                    <text x="150" y="92" text-anchor="middle" fill="#D81B2A" font-weight="900" font-style="italic" font-size="28" transform="rotate(-10 150 92)">MIRA</text>
+                    <text x="152" y="120" text-anchor="middle" fill="#D81B2A" font-weight="900" font-style="italic" font-size="24" transform="rotate(-8 152 120)">DE NUEVO</text>
+                    <ellipse cx="95" cy="170" rx="46" ry="30" fill="#FFFFFF" stroke="#111111" stroke-width="11" transform="rotate(-8 95 170)"/>
+                    <ellipse cx="205" cy="160" rx="46" ry="30" fill="#FFFFFF" stroke="#111111" stroke-width="11" transform="rotate(-8 205 160)"/>
+                    <path d="M139 162 Q150 150 161 158" fill="none" stroke="#111111" stroke-width="10" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="text-center px-2">
+                  <div class="text-[26px] font-black leading-[1.05] text-gray-950">
+                    <span class="text-[#D81B2A]">11</span> FESTIVAL INTERNACIONAL<br/>DE CINE DE QUITO
+                  </div>
+                  <p class="text-sm font-bold text-gray-900 mt-2">10 - 15 Noviembre 2026</p>
+                  <button onclick="navigateTo('eventos')" class="mt-3 bg-[#111111] text-[#F7D117] text-xs font-bold px-5 py-2.5 rounded-full shadow">
+                    Ver en Eventos →
+                  </button>
+                </div>
+                <div class="pb-8 text-xs font-black tracking-widest text-gray-900">UDLA + · CINE · NODO</div>
+              </div>
+
+              <!-- SLIDE 3: INNOVACIÓN UDLA -->
+              <div class="w-full h-full shrink-0 bg-gradient-to-br from-udla-dark via-udla-primary to-[#380814] relative flex flex-col justify-between p-6 text-white overflow-hidden">
+                <div class="flex items-center justify-between">
+                  <span class="text-base font-black">UDLA +</span>
+                  <span class="text-[11px] font-bold bg-white/15 px-3 py-1 rounded-full">Campus UDLAPark</span>
+                </div>
+                <div class="my-auto">
+                  <span class="text-xs font-bold uppercase tracking-widest text-rose-200">Feria Tecnológica 2026</span>
+                  <h2 class="text-3xl font-black leading-tight mt-1">SEMANA DE<br/>INNOVACIÓN UDLA</h2>
+                  <p class="text-xs text-rose-100 mt-2.5 leading-relaxed">Charlas de IA, prototipado UX/UI y demostraciones en el Auditorio Principal.</p>
+                  <button onclick="navigateTo('eventos')" class="mt-4 bg-white text-udla-dark text-xs font-extrabold px-5 py-2.5 rounded-xl shadow">Explorar Eventos</button>
+                </div>
+                <div class="pb-8 text-xs text-rose-200 font-semibold">24 – 28 Noviembre 2026</div>
+              </div>
+            </div>
+
+            <!-- Controles laterales discretos -->
+            <button onclick="moveCarousel(-1)" aria-label="Anterior" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/25 text-white flex items-center justify-center z-20">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button onclick="moveCarousel(1)" aria-label="Siguiente" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/25 text-white flex items-center justify-center z-20">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+
+            <!-- Píldora de 4 puntos negros con punto activo rojo (Inicio-principal.jpg) -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-[#0B0B0D] px-3.5 py-1.5 rounded-full z-20">
+              <button onclick="goToSlide(0)" class="carousel-dot w-2.5 h-2.5 rounded-full bg-[#D91C2B] transition-all"></button>
+              <button onclick="goToSlide(1)" class="carousel-dot w-2 h-2 rounded-full bg-white transition-all"></button>
+              <button onclick="goToSlide(2)" class="carousel-dot w-2 h-2 rounded-full bg-white transition-all"></button>
+            </div>
+          </div>
+
+          <!-- BARRA INFERIOR CON DOBLE CHEVRON HACIA ARRIBA (Inicio-principal.jpg) -->
+          <button
+            onclick="toggleHomeDrawer(true)"
+            aria-label="Desplegar clase y horario"
+            class="w-full h-9 bg-[#7A1026] hover:bg-udla-dark text-white flex items-center justify-center shrink-0 z-20 cursor-pointer transition"
+          >
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 11l5-5 5 5"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17l5-5 5 5"/>
+            </svg>
+          </button>
+
+          <!-- PANEL DESPLEGABLE INFERIOR DE INICIO (Captura: Inicio flecha.png) -->
+          <div id="homeQuickDrawer" class="hidden absolute inset-x-0 bottom-0 top-[35%] bg-white rounded-t-[28px] shadow-[0_-10px_35px_rgba(0,0,0,0.28)] z-30 flex flex-col px-4 pt-2.5 pb-4 animate-sheet">
+            <!-- Doble chevron hacia abajo para contraer (Inicio flecha.png) -->
+            <button onclick="toggleHomeDrawer(false)" aria-label="Contraer panel" class="w-full py-1 flex items-center justify-center text-udla-dark">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 7l5 5 5-5"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 13l5 5 5-5"/>
+              </svg>
+            </button>
+
+            <div class="flex-1 flex flex-col justify-center gap-3.5 mt-1">
+              <!-- Tarjeta 1: Programación II + Botón Registrar asistencia (Inicio flecha.png) -->
+              <div class="bg-white rounded-[20px] p-4 border border-gray-100 shadow-[0_4px_16px_rgba(0,0,0,0.08)] text-center">
+                <h3 class="text-[17px] font-extrabold text-udla-dark">Programación II</h3>
+                <button onclick="openAttendanceForClass('prog2')" class="mt-3 w-full py-2.5 rounded-xl bg-[#7A1026] hover:bg-udla-dark text-white text-xs font-bold shadow-sm active:scale-[0.98] transition">
+                  Registrar asistencia
+                </button>
+              </div>
+
+              <!-- Tarjeta 2: Botón Horario -> Abre Horario y tareas (Inicio flecha.png -> Horarios y tareas.png) -->
+              <button onclick="navigateTo('horario-tareas')" class="bg-white rounded-[20px] p-5 border border-gray-100 shadow-[0_4px_16px_rgba(0,0,0,0.08)] flex flex-col items-center justify-center gap-2 hover:bg-udla-soft/40 active:scale-[0.98] transition">
+                <svg class="w-9 h-9 text-udla-dark" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="18" rx="3"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                <span class="text-xs font-bold text-udla-dark">Horario</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 2. ACCESO QR (Captura: QR.jpg)                                  -->
+        <!-- =============================================================== -->
+        <section id="screen-qr" data-screen="qr" class="screen-view hidden absolute inset-0 flex flex-col bg-[#FBF9FA] relative overflow-hidden">
+          <!-- Marca de agua institucional "U PLUS / AMO LO QUE HAGO" (QR.jpg) -->
+          <div class="pointer-events-none absolute inset-0 opacity-[0.06] flex flex-col justify-around items-center text-gray-900 font-black select-none">
+            <div class="text-3xl tracking-tight leading-none text-center">AMO<br/>LO QUE<br/>HAGO</div>
+            <div class="text-5xl italic">U <span class="text-sm not-italic">PLUS</span></div>
+            <div class="text-3xl tracking-tight leading-none text-center">AMO<br/>LO QUE<br/>HAGO</div>
+          </div>
+
+          <div class="relative z-10 flex-1 flex flex-col items-center justify-between py-6 px-6">
+            <!-- Texto superior + doble flecha vino (QR.jpg) -->
+            <button onclick="refreshQrTimer()" class="flex flex-col items-center gap-1.5 text-udla-primary active:scale-95 transition">
+              <span class="text-sm font-semibold">Desliza para actualizar el QR</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 7l5 5 5-5"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 13l5 5 5-5"/>
+              </svg>
+            </button>
+
+            <!-- Recuadro QR blanco con borde fino negro (QR.jpg) -->
+            <div class="w-full flex flex-col items-center">
+              <div class="bg-white p-3.5 rounded-[18px] border-[1.5px] border-gray-800 shadow-sm">
+                <svg viewBox="0 0 210 210" class="w-[248px] h-[248px]" shape-rendering="crispEdges">
+                  <rect width="210" height="210" fill="#FFFFFF"/>
+                  <rect x="10" y="10" width="54" height="54" fill="#000"/><rect x="18" y="18" width="38" height="38" fill="#FFF"/><rect x="26" y="26" width="22" height="22" fill="#000"/>
+                  <rect x="146" y="10" width="54" height="54" fill="#000"/><rect x="154" y="18" width="38" height="38" fill="#FFF"/><rect x="162" y="26" width="22" height="22" fill="#000"/>
+                  <rect x="10" y="146" width="54" height="54" fill="#000"/><rect x="18" y="154" width="38" height="38" fill="#FFF"/><rect x="26" y="162" width="22" height="22" fill="#000"/>
+                  <g fill="#000">
+                    <rect x="74" y="10" width="10" height="10"/><rect x="94" y="10" width="20" height="10"/><rect x="124" y="10" width="10" height="10"/>
+                    <rect x="74" y="26" width="20" height="10"/><rect x="104" y="26" width="10" height="20"/><rect x="124" y="26" width="12" height="10"/>
+                    <rect x="84" y="46" width="10" height="18"/><rect x="114" y="46" width="22" height="10"/>
+                    <rect x="10" y="74" width="18" height="10"/><rect x="38" y="74" width="26" height="10"/><rect x="74" y="74" width="10" height="20"/>
+                    <rect x="94" y="74" width="22" height="10"/><rect x="126" y="74" width="10" height="22"/><rect x="146" y="74" width="20" height="10"/>
+                    <rect x="176" y="74" width="24" height="10"/><rect x="10" y="94" width="10" height="20"/><rect x="28" y="94" width="18" height="10"/>
+                    <rect x="54" y="94" width="10" height="12"/><rect x="146" y="94" width="12" height="22"/><rect x="168" y="94" width="10" height="10"/>
+                    <rect x="188" y="94" width="12" height="20"/><rect x="28" y="114" width="10" height="22"/><rect x="48" y="114" width="26" height="10"/>
+                    <rect x="84" y="114" width="12" height="20"/><rect x="106" y="114" width="20" height="10"/><rect x="136" y="114" width="10" height="22"/>
+                    <rect x="166" y="114" width="24" height="10"/><rect x="10" y="126" width="10" height="10"/><rect x="74" y="136" width="22" height="10"/>
+                    <rect x="106" y="136" width="10" height="20"/><rect x="126" y="136" width="20" height="10"/><rect x="156" y="136" width="22" height="10"/>
+                    <rect x="188" y="136" width="12" height="10"/><rect x="74" y="156" width="10" height="20"/><rect x="94" y="156" width="22" height="10"/>
+                    <rect x="126" y="156" width="10" height="12"/><rect x="146" y="156" width="18" height="18"/><rect x="174" y="156" width="26" height="10"/>
+                    <rect x="74" y="186" width="24" height="14"/><rect x="108" y="176" width="18" height="24"/><rect x="136" y="184" width="20" height="16"/>
+                    <rect x="166" y="178" width="12" height="22"/><rect x="188" y="176" width="12" height="24"/>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Barra de progreso vino + contador "29 s" (QR.jpg) -->
+              <div class="w-[274px] flex items-center gap-2.5 mt-3.5">
+                <div class="flex-1 h-3 bg-gray-200 border border-gray-400 rounded-full overflow-hidden">
+                  <div id="qrProgressBar" class="h-full bg-[#7A1026] rounded-full transition-all duration-500" style="width: 96%"></div>
+                </div>
+                <span id="qrSecondsText" class="text-xs font-bold text-gray-700 w-8 text-right">29 s</span>
+              </div>
+            </div>
+            <div class="h-2"></div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 3. MENÚ (Capturas: Menu 1.png, Menu 2.png, Menu 3.png)          -->
+        <!-- =============================================================== -->
+        <section id="screen-menu" data-screen="menu" class="screen-view hidden absolute inset-0 flex flex-col bg-[#F5F2F3]">
+          <!-- Encabezado claro con flecha atrás + "Menú" (Menu 1.png) -->
+          <header class="px-4 pt-4 pb-3 flex items-center gap-3 bg-[#F5F2F3] shrink-0">
+            <button onclick="goBack()" aria-label="Volver" class="p-1 text-udla-dark active:scale-90 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            </button>
+            <h1 class="text-base font-extrabold text-udla-dark">Menú</h1>
+          </header>
+
+          <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-3.5">
+
+            <!-- TARJETA 1: ACADÉMICO (Menu 1.png + acordeón desplegable Menu 2.png) -->
+            <div class="bg-white rounded-[20px] border border-gray-200/80 shadow-sm overflow-hidden">
+              <div class="px-4 pt-3.5 pb-1.5">
+                <h2 class="text-xs font-extrabold tracking-wide text-udla-dark uppercase">ACADÉMICO</h2>
+              </div>
+              <div class="grid grid-cols-3 gap-1 px-2 pb-2">
+                <button onclick="navigateTo('progreso')" class="flex flex-col items-center p-2.5 rounded-xl hover:bg-udla-soft/50 active:scale-95 transition">
+                  <svg class="w-7 h-7 text-udla-dark mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                  <span class="text-[11px] font-medium text-gray-700 text-center leading-tight">Cálculo de progreso</span>
+                </button>
+                <button onclick="navigateTo('evaluacion')" class="flex flex-col items-center p-2.5 rounded-xl hover:bg-udla-soft/50 active:scale-95 transition">
+                  <svg class="w-7 h-7 text-udla-dark mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <span class="text-[11px] font-medium text-gray-700 text-center leading-tight">Evaluación docente</span>
+                </button>
+                <button onclick="navigateTo('horario-tareas')" class="flex flex-col items-center p-2.5 rounded-xl hover:bg-udla-soft/50 active:scale-95 transition">
+                  <svg class="w-7 h-7 text-udla-dark mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  <span class="text-[11px] font-medium text-gray-700 text-center leading-tight">Mi carrera</span>
+                </button>
+              </div>
+
+              <!-- Fila expandida de Menu 2.png: Calendario académico y Consulta de notas -->
+              <div id="menuAcademicoExtra" class="hidden grid grid-cols-3 gap-1 px-2 pb-3 pt-1">
+                <button onclick="navigateTo('horario-tareas')" class="flex flex-col items-center p-2.5 rounded-xl hover:bg-udla-soft/50 active:scale-95 transition">
+                  <svg class="w-7 h-7 text-udla-dark mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <span class="text-[11px] font-medium text-gray-700 text-center leading-tight">Calendario académico</span>
+                </button>
+                <button onclick="navigateTo('progreso')" class="flex flex-col items-center p-2.5 rounded-xl hover:bg-udla-soft/50 active:scale-95 transition">
+                  <div class="w-7 h-7 mb-1.5 border-[1.8px] border-udla-dark rounded-md flex items-center justify-center text-[11px] font-black text-udla-dark">A+</div>
+                  <span class="text-[11px] font-medium text-gray-700 text-center leading-tight">Consulta de notas</span>
+                </button>
+              </div>
+
+              <button onclick="toggleMenuAcademico()" aria-label="Expandir Académico" class="w-full border-t border-gray-100 py-1.5 flex justify-end px-4 bg-gray-50/40">
+                <svg id="menuAcadChevron" class="w-4 h-4 text-gray-500 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+            </div>
+
+            <!-- TARJETA 2: VIDA UNIVERSITARIA (Menu 1.png: Eventos, Clubs, Beneficios UDLA) -->
+            <div class="bg-white rounded-[20px] border border-gray-200/80 shadow-sm p-3.5">
+              <h2 class="text-xs font-extrabold tracking-wide text-udla-dark uppercase mb-2 px-0.5">VIDA UNIVERSITARIA</h2>
+              <div class="grid grid-cols-3 gap-1">
+                <button onclick="navigateTo('eventos')" class="flex flex-col items-center p-2 rounded-xl hover:bg-udla-soft/50 active:scale-95 transition">
+                  <svg class="w-7 h-7 text-udla-dark mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+                  <span class="text-[11px] font-semibold text-udla-dark text-center">Eventos</span>
+                </button>
+                <button onclick="navigateTo('clubs')" class="flex flex-col items-center p-2 rounded-xl hover:bg-udla-soft/50 active:scale-95 transition">
+                  <svg class="w-7 h-7 text-udla-dark mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-4-8a4 4 0 01-4-4V5h4m8 8a4 4 0 004-4V5h-4M7 5h10v5a5 5 0 01-10 0V5z"/></svg>
+                  <span class="text-[11px] font-semibold text-udla-dark text-center">Clubs</span>
+                </button>
+                <button onclick="showToast('Beneficios UDLA: descuentos activos con tu ID Banner')" class="flex flex-col items-center p-2 rounded-xl hover:bg-udla-soft/50 active:scale-95 transition">
+                  <svg class="w-7 h-7 text-udla-dark mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                  <span class="text-[11px] font-medium text-gray-700 text-center leading-tight">Beneficios UDLA</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- TARJETA 3: TRÁMITES Y SERVICIOS (Menu 1.png: Solicitud estudiante, Reservas, Tutorías) -->
+            <div class="bg-white rounded-[20px] border border-gray-200/80 shadow-sm p-3.5">
+              <h2 class="text-xs font-extrabold tracking-wide text-udla-dark uppercase mb-2 px-0.5">TRÁMITES Y SERVICIOS</h2>
+              <div class="grid grid-cols-3 gap-1">
+                <button onclick="navigateTo('solicitudes')" class="flex flex-col items-center p-2 rounded-xl hover:bg-udla-soft/50 active:scale-95 transition">
+                  <svg class="w-7 h-7 text-udla-dark mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  <span class="text-[11px] font-medium text-gray-700 text-center leading-tight">Solicitud estudiante</span>
+                </button>
+                <button onclick="navigateTo('reservas', { resTab: 'espacios' })" class="flex flex-col items-center p-2 rounded-xl hover:bg-udla-soft/50 active:scale-95 transition">
+                  <svg class="w-7 h-7 text-udla-dark mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2zm4-5l2 2 4-4"/></svg>
+                  <span class="text-[11px] font-medium text-gray-700 text-center">Reservas</span>
+                </button>
+                <button onclick="navigateTo('reservas', { resTab: 'tutorias' })" class="flex flex-col items-center p-2 rounded-xl hover:bg-udla-soft/50 active:scale-95 transition">
+                  <svg class="w-7 h-7 text-udla-dark mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                  <span class="text-[11px] font-medium text-gray-700 text-center">Tutorías</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- TARJETA 4: MOVILIDAD Y CAMPUS (Menu 3.png: Ubicación, Bus, Seguro estudiantil) -->
+            <div class="bg-white rounded-[20px] border border-gray-200/80 shadow-sm p-3.5">
+              <h2 class="text-xs font-extrabold tracking-wide text-udla-dark uppercase mb-2 px-0.5">MOVILIDAD Y CAMPUS</h2>
+              <div class="grid grid-cols-3 gap-1">
+                <button onclick="navigateTo('ubicacion')" class="flex flex-col items-center p-2 rounded-xl hover:bg-udla-soft/50 active:scale-95 transition">
+                  <svg class="w-7 h-7 text-udla-dark mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/></svg>
+                  <span class="text-[11px] font-medium text-gray-700 text-center">Ubicación</span>
+                </button>
+                <button onclick="navigateTo('bus')" class="flex flex-col items-center p-2 rounded-xl hover:bg-udla-soft/50 active:scale-95 transition">
+                  <svg class="w-7 h-7 text-udla-dark mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8M6 17v2m12-2v2M5 7h14M6 3h12a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2zm2 9h.01M16 12h.01"/></svg>
+                  <span class="text-[11px] font-medium text-gray-700 text-center">Bus</span>
+                </button>
+                <button onclick="showToast('Seguro estudiantil activo · Póliza UDLA Salud #2026-884')" class="flex flex-col items-center p-2 rounded-xl hover:bg-udla-soft/50 active:scale-95 transition">
+                  <svg class="w-7 h-7 text-udla-dark mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                  <span class="text-[11px] font-medium text-gray-700 text-center leading-tight">Seguro estudiantil</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 4. HORARIO Y TAREAS (Capturas: Horarios y tareas.png,           -->
+        <!--    Tareas.png y Cronograma.png)                                 -->
+        <!-- =============================================================== -->
+        <section id="screen-horario-tareas" data-screen="horario-tareas" class="screen-view hidden absolute inset-0 flex flex-col bg-[#F7F4F5]">
+          <!-- Encabezado superior con flecha atrás + "Inicio" (Horarios y tareas.png) -->
+          <header class="px-4 pt-3.5 pb-2 flex items-center gap-3 bg-[#F3EFF0] border-b border-gray-200/70 shrink-0">
+            <button onclick="goBack()" aria-label="Volver a Inicio" class="p-1 text-gray-700 active:scale-90 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            </button>
+            <span class="text-sm font-medium text-gray-700">Inicio</span>
+          </header>
+
+          <!-- Título "Horario y tareas" + ícono calendario + selector mes/días (Horarios y tareas.png) -->
+          <div class="px-4 pt-3 pb-2 bg-white shrink-0">
+            <div class="flex items-center justify-between mb-2">
+              <h1 class="text-lg font-semibold text-gray-900">Horario y tareas</h1>
+              <div class="w-9 h-9 rounded-xl bg-udla-soft text-udla-dark flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </div>
+            </div>
+
+            <!-- Navegación de Mes -->
+            <div class="flex items-center justify-between px-1 mb-2.5">
+              <button onclick="shiftWeek(-1)" class="p-1 text-udla-dark"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
+              <span class="text-xs font-bold text-udla-dark">Noviembre</span>
+              <button onclick="shiftWeek(1)" class="p-1 text-udla-dark"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+            </div>
+
+            <!-- Tira de 7 días (LUNES 9 .. DOM 15, Martes 10 activo en vino) -->
+            <div id="htWeekDays" class="grid grid-cols-7 gap-1 mb-3"></div>
+
+            <!-- Pestañas superiores sobre la clase: Horario | Tareas | Cronograma (Horarios y tareas.png) -->
+            <div class="grid grid-cols-3 border-b border-gray-200 text-xs font-semibold">
+              <button id="htTab-horario" onclick="switchHtTab('horario')" class="pb-2 text-center border-b-2 border-[#7A1026] text-[#7A1026] font-bold transition">Horario</button>
+              <button id="htTab-tareas" onclick="switchHtTab('tareas')" class="pb-2 text-center border-b-2 border-transparent text-gray-500 transition">Tareas</button>
+              <button id="htTab-cronograma" onclick="switchHtTab('cronograma')" class="pb-2 text-center border-b-2 border-transparent text-gray-500 transition">Cronograma</button>
+            </div>
+          </div>
+
+          <!-- CONTENIDO 1: HORARIO DEL DÍA (Horarios y tareas.png) -->
+          <div id="htView-horario" class="flex-1 overflow-y-auto no-scrollbar bg-white px-4 pt-4 pb-6 space-y-3">
+            <div id="htClassesContainer" class="space-y-3"></div>
+          </div>
+
+          <!-- CONTENIDO 2: TAREAS (Tareas.png) -->
+          <div id="htView-tareas" class="hidden flex-1 overflow-y-auto no-scrollbar bg-[#FAF7F8] px-4 pt-3 pb-6 space-y-3.5">
+            <!-- Píldora Tareas / Cronograma + Anillo 75% Del Día (Tareas.png) -->
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex-1 bg-[#EAE0E3] p-1 rounded-full flex items-center">
+                <button onclick="switchHtTab('tareas')" class="flex-1 py-1.5 text-xs font-bold rounded-full bg-udla-dark text-white">Tareas</button>
+                <button onclick="switchHtTab('cronograma')" class="flex-1 py-1.5 text-xs font-semibold rounded-full text-gray-700">Cronograma</button>
+              </div>
+              <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
+                <svg class="w-13 h-13 -rotate-90" viewBox="0 0 44 44">
+                  <circle cx="22" cy="22" r="18" fill="none" stroke="#E6D8DC" stroke-width="4.2"/>
+                  <circle id="htProgressCircle" cx="22" cy="22" r="18" fill="none" stroke="#5A0E20" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="28.3"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
+                  <span id="htProgressPct" class="text-[11px] font-black text-udla-dark">75%</span>
+                  <span class="text-[7px] font-semibold text-gray-600 mt-0.5">Del Día</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Por Hacer (Tareas.png) -->
+            <div>
+              <div class="flex items-center gap-1.5 mb-2">
+                <svg class="w-4 h-4 text-udla-dark" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                <h3 class="text-xs font-bold text-gray-900">Por Hacer:</h3>
+              </div>
+              <div id="htUrgentTasks" class="space-y-2"></div>
+            </div>
+
+            <!-- Pendientes (Tareas.png) -->
+            <div>
+              <div class="flex items-center gap-1.5 mb-2">
+                <svg class="w-4 h-4 text-udla-dark" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <h3 class="text-xs font-bold text-gray-900">Pendientes:</h3>
+              </div>
+              <div id="htPendingTasks" class="space-y-2"></div>
+            </div>
+
+            <!-- Botón + Tarea Nueva (Tareas.png) -->
+            <button onclick="openModal('newTaskModal')" class="w-full py-3.5 rounded-2xl bg-[#E8DCE0] hover:bg-[#DECED4] text-gray-900 font-semibold text-xs flex items-center justify-center gap-2 active:scale-[0.98] transition">
+              <span class="text-base leading-none">+</span>
+              <span>Tarea Nueva</span>
+            </button>
+          </div>
+
+          <!-- CONTENIDO 3: CRONOGRAMA — Seguimiento Semanal (Cronograma.png) -->
+          <div id="htView-cronograma" class="hidden flex-1 overflow-y-auto no-scrollbar bg-[#FAF7F8] px-4 pt-3 pb-6 space-y-3.5">
+            <!-- Píldora Tareas / Cronograma + Anillo 75% Del Día (Cronograma.png) -->
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex-1 bg-[#EAE0E3] p-1 rounded-full flex items-center">
+                <button onclick="switchHtTab('tareas')" class="flex-1 py-1.5 text-xs font-semibold rounded-full text-gray-700">Tareas</button>
+                <button onclick="switchHtTab('cronograma')" class="flex-1 py-1.5 text-xs font-bold rounded-full bg-udla-dark text-white">Cronograma</button>
+              </div>
+              <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
+                <svg class="w-13 h-13 -rotate-90" viewBox="0 0 44 44">
+                  <circle cx="22" cy="22" r="18" fill="none" stroke="#E6D8DC" stroke-width="4.2"/>
+                  <circle cx="22" cy="22" r="18" fill="none" stroke="#5A0E20" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="28.3"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
+                  <span class="text-[11px] font-black text-udla-dark">75%</span>
+                  <span class="text-[7px] font-semibold text-gray-600 mt-0.5">Del Día</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabla Seguimiento Semanal (Cronograma.png) -->
+            <div class="bg-white rounded-[20px] p-3.5 border border-gray-200 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-1.5 text-udla-dark font-bold text-xs">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <span>Seguimiento Semanal</span>
+                </div>
+                <span class="text-[10px] font-bold bg-udla-soft text-udla-dark px-2.5 py-0.5 rounded-full">17 oct, 2026</span>
+              </div>
+
+              <!-- Rejilla D L Ma Mi J V S x 9a.m - 3p.m -->
+              <div class="grid grid-cols-8 text-[10px] text-center border-t border-gray-100">
+                <div class="py-1.5 font-bold text-gray-400"></div>
+                <div class="py-1.5 font-bold text-gray-700">D</div>
+                <div class="py-1.5 font-bold text-gray-700">L</div>
+                <div class="py-1.5 font-bold text-gray-700">Ma</div>
+                <div class="py-1.5 font-bold text-gray-700">Mi</div>
+                <div class="py-1.5 font-bold text-gray-700">J</div>
+                <div class="py-1.5 font-bold text-gray-700">V</div>
+                <div class="py-1.5 font-bold text-gray-700">S</div>
+
+                <!-- 9a.m - 10a.m -->
+                <div class="py-3 text-[9px] text-gray-500 border-t border-gray-100">9a.m</div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div onclick="openTaskDetail('t3')" class="row-span-2 m-0.5 rounded-xl bg-[#914C5E] text-white flex flex-col items-center justify-center p-1 cursor-pointer shadow-sm">
+                  <svg class="w-3.5 h-3.5 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                  <span class="[writing-mode:vertical-rl] rotate-180 text-[9px] font-bold">Taller #1</span>
+                </div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div class="border-t border-l border-gray-100"></div>
+
+                <div class="py-3 text-[9px] text-gray-500 border-t border-gray-100">10a.m</div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div class="border-t border-l border-gray-100"></div>
+
+                <!-- 11a.m & 12p.m -->
+                <div class="py-2.5 text-[9px] text-gray-500 border-t border-gray-100">11a.m</div>
+                <div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div>
+
+                <div class="py-2.5 text-[9px] text-gray-500 border-t border-gray-100">12p.m</div>
+                <div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div>
+
+                <!-- 1p.m: Aviso tempr. (D) e Invs. (J) -->
+                <div class="py-3 text-[9px] text-gray-500 border-t border-gray-100">1p.m</div>
+                <div onclick="openTaskDetail('t1')" class="m-0.5 rounded-xl bg-udla-dark text-white p-1 flex flex-col items-center justify-center cursor-pointer">
+                  <span class="text-[10px]">▲</span>
+                  <span class="text-[8px] font-bold leading-tight">Aviso<br/>tempr.</span>
+                </div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div onclick="openTaskDetail('t4')" class="m-0.5 rounded-xl bg-[#DFCFD4] text-udla-dark p-1 flex flex-col items-center justify-center cursor-pointer">
+                  <span class="text-[10px]">📖</span>
+                  <span class="text-[8px] font-bold">Invs.</span>
+                </div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div class="border-t border-l border-gray-100"></div>
+
+                <!-- 2p.m: Invs. (J) -->
+                <div class="py-3 text-[9px] text-gray-500 border-t border-gray-100">2p.m</div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div onclick="openTaskDetail('t5')" class="m-0.5 rounded-xl bg-[#DFCFD4] text-udla-dark p-1 flex flex-col items-center justify-center cursor-pointer">
+                  <span class="text-[10px]">📖</span>
+                  <span class="text-[8px] font-bold">Invs.</span>
+                </div>
+                <div class="border-t border-l border-gray-100"></div>
+                <div class="border-t border-l border-gray-100"></div>
+
+                <!-- 3p.m -->
+                <div class="py-2.5 text-[9px] text-gray-500 border-t border-gray-100">3p.m</div>
+                <div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div><div class="border-t border-l border-gray-100"></div>
+              </div>
+            </div>
+
+            <button onclick="openModal('newTaskModal')" class="w-full py-3.5 rounded-2xl bg-[#E8DCE0] hover:bg-[#DECED4] text-gray-900 font-semibold text-xs flex items-center justify-center gap-2 active:scale-[0.98] transition">
+              <span class="text-base leading-none">+</span>
+              <span>Tarea Nueva</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 5. MENÚ DE LA CLASE (Captura: Menu clase.png + 2 opciones       -->
+        <!--    solicitadas: Ver ruta al salón y Tareas de esta clase)       -->
+        <!-- =============================================================== -->
+        <section id="screen-menu-clase" data-screen="menu-clase" class="screen-view hidden absolute inset-0 flex flex-col bg-[#F5F1F2]">
+          <!-- Encabezado superior con botón volver -->
+          <div class="px-4 pt-3 pb-1 flex items-center justify-between shrink-0">
+            <button onclick="goBack()" class="flex items-center gap-1.5 text-udla-dark text-xs font-bold py-1 active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              <span>Horario y tareas</span>
+            </button>
+            <span class="text-[11px] font-bold text-udla-primary">Periodo 202710</span>
+          </div>
+
+          <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-3.5">
+            <!-- Título de clase + barra de sesiones (Menu clase.png) -->
+            <div>
+              <h1 id="mcTitle" class="text-xl font-extrabold text-udla-dark uppercase tracking-tight">PROGRAMACIÓN II</h1>
+              <p class="text-xs text-gray-700 font-medium mt-0.5">36 sesiones restantes de 48</p>
+              <div class="w-full h-1.5 bg-gray-300 rounded-full overflow-hidden mt-1.5">
+                <div class="h-full bg-udla-dark rounded-full" style="width: 75%"></div>
+              </div>
+            </div>
+
+            <!-- Tarjeta borde vino con alerta 20% faltas y barra de porcentaje (Menu clase.png) -->
+            <div class="rounded-[18px] border-2 border-udla-dark bg-[#E6D6DB] p-3.5 space-y-2.5">
+              <div class="bg-[#F9DDE2] rounded-xl p-2.5 flex items-center gap-2.5 text-udla-dark">
+                <div class="w-7 h-7 rounded-full border-[1.8px] border-udla-dark flex items-center justify-center font-black text-xs shrink-0">!</div>
+                <p class="text-[11px] font-medium leading-snug">Recuerda que si superas el 20% de faltas en una materia no podrás al examen de recuperación.</p>
+              </div>
+              <p class="text-xs font-bold text-gray-800">Periodo 202710</p>
+              <div class="bg-white rounded-xl overflow-hidden flex items-center justify-between border border-udla-dark/20">
+                <div class="flex items-center gap-2.5 py-2.5 pr-2">
+                  <span class="w-2.5 h-7 bg-udla-dark rounded-r"></span>
+                  <span id="mcMateriaRow" class="text-[11px] font-bold text-gray-900 uppercase">D-PROGRAMACION II</span>
+                </div>
+                <span id="mcAbsencePct" class="bg-[#F5D0D8] text-udla-dark text-xs font-extrabold px-3 py-3">13,64%</span>
+              </div>
+            </div>
+
+            <!-- Opción 1 (Menu clase.png): Compañeros -->
+            <button onclick="navigateTo('companeros')" class="w-full rounded-[18px] border-2 border-udla-dark bg-[#E2D0D5] hover:bg-[#D9C3C9] py-6 px-4 flex flex-col items-center justify-center gap-2 active:scale-[0.99] transition">
+              <svg class="w-9 h-9 text-udla-dark" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+              </svg>
+              <span class="text-sm font-semibold text-udla-dark">Compañeros</span>
+            </button>
+
+            <!-- Opción 2 (Menu clase.png): Aula Virtual -->
+            <button onclick="navigateTo('aula-virtual')" class="w-full rounded-[18px] border-2 border-udla-dark bg-[#E2D0D5] hover:bg-[#D9C3C9] py-6 px-4 flex flex-col items-center justify-center gap-2 active:scale-[0.99] transition">
+              <svg class="w-9 h-9 text-udla-dark" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <path d="M8 21h8m-4-4v4"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              <span class="text-sm font-semibold text-udla-dark">Aula Virtual</span>
+            </button>
+
+            <!-- Opción 3 (Misma estética): Ver ruta al salón -> Reutiliza pantalla de ubicación -->
+            <button onclick="navigateTo('ubicacion', { classId: appState.activeClassId })" class="w-full rounded-[18px] border-2 border-udla-dark bg-[#E2D0D5] hover:bg-[#D9C3C9] py-5 px-4 flex flex-col items-center justify-center gap-2 active:scale-[0.99] transition">
+              <svg class="w-8 h-8 text-udla-dark" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                <circle cx="12" cy="11" r="3"/>
+              </svg>
+              <span class="text-sm font-semibold text-udla-dark">Ver ruta al salón</span>
+            </button>
+
+            <!-- Opción 4 (Misma estética): Tareas de esta clase con botón Subir (app_udla_unificada) -->
+            <div class="rounded-[18px] border-2 border-udla-dark bg-[#E2D0D5] p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 text-udla-dark">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                  <span class="text-sm font-extrabold">Tareas de esta clase</span>
+                </div>
+                <span class="text-[10px] font-bold bg-white/80 text-udla-dark px-2 py-0.5 rounded-full">Entregas</span>
+              </div>
+              <div id="mcClassTasksList" class="space-y-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 6. COMPAÑEROS (Captura: Compañeros.jpg)                         -->
+        <!-- =============================================================== -->
+        <section id="screen-companeros" data-screen="companeros" class="screen-view hidden absolute inset-0 flex flex-col bg-white">
+          <!-- Encabezado con flecha atrás + nombre de la clase (Compañeros.jpg) -->
+          <header class="px-4 pt-3.5 pb-2 flex items-center gap-2.5 bg-white shrink-0">
+            <button onclick="goBack()" aria-label="Volver" class="p-1 text-udla-dark active:scale-90 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <h1 id="compCourseTitle" class="text-base font-extrabold text-gray-900">D-PROGRAMACION II</h1>
+          </header>
+
+          <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-3">
+            <!-- Docente + ícono Microsoft Teams (Compañeros.jpg) -->
+            <div>
+              <p class="text-xs font-bold text-gray-600 mb-1.5">Docente</p>
+              <div class="flex items-center justify-between py-1">
+                <div>
+                  <p class="text-xs font-bold text-gray-800">SANDOVAL/ROMO BERNARDA CECIBEL</p>
+                  <p class="text-xs text-gray-500">bernarda.sandoval@udla.edu.ec</p>
+                </div>
+                <button onclick="showToast('Abriendo chat en Microsoft Teams con Bernarda Sandoval...')" class="p-1.5 active:scale-90 transition" title="Contactar por Teams">
+                  <svg viewBox="0 0 24 24" class="w-7 h-7"><rect x="2" y="6" width="12" height="12" rx="2" fill="#4B53BC"/><text x="8" y="15" text-anchor="middle" fill="#FFF" font-size="9" font-weight="800">T</text><circle cx="17.5" cy="7.5" r="2.5" fill="#7B83EB"/><path d="M14 11h6a2 2 0 012 2v4a2 2 0 01-2 2h-6v-8z" fill="#7B83EB"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Barra buscador redondeada con lupa vino (Compañeros.jpg) -->
+            <div class="relative">
+              <input id="compSearchInput" type="text" oninput="renderCompanerosList(this.value)" placeholder="Buscar" class="w-full bg-[#EFEFEF] rounded-full pl-11 pr-4 py-2.5 text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-udla-primary/40"/>
+              <svg class="w-5 h-5 text-udla-dark absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+            </div>
+
+            <!-- Lista de Estudiantes (Compañeros.jpg) -->
+            <div>
+              <p class="text-xs font-bold text-gray-600 mb-2">Estudiantes</p>
+              <div id="compStudentsList" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 7. AULA VIRTUAL (Captura: Aula Virtual.jpg)                     -->
+        <!-- =============================================================== -->
+        <section id="screen-aula-virtual" data-screen="aula-virtual" class="screen-view hidden absolute inset-0 flex flex-col bg-[#F4F5F7]">
+          <!-- Barra superior Brightspace / Aula Virtual (Aula Virtual.jpg) -->
+          <header class="bg-white px-3.5 py-2.5 border-b border-gray-200 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <button onclick="goBack()" aria-label="Volver" class="p-1 text-gray-700 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+              </button>
+              <span class="text-xs font-semibold text-gray-800 truncate">ISWZ1103-1469_5431_...</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-gray-600 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+              <span class="w-7 h-7 rounded-lg bg-[#006F62] text-white text-[10px] font-extrabold flex items-center justify-center">CC</span>
+            </div>
+          </header>
+
+          <div class="flex-1 overflow-y-auto no-scrollbar pb-6 space-y-3.5">
+            <!-- Banner superior oscuro con código de asignatura (Aula Virtual.jpg) -->
+            <div class="relative h-28 bg-gradient-to-r from-[#1D242B] via-[#2C353D] to-[#6C1327] px-4 flex flex-col justify-center text-white">
+              <p class="text-xl font-normal tracking-tight leading-snug">ISWZ1103-<br/>1469_5431_5433_5434_...</p>
+            </div>
+
+            <!-- Tarjeta Syllabus (Aula Virtual.jpg) -->
+            <div class="mx-3.5 bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+              <div class="flex items-center gap-2 text-xs font-bold text-gray-800 mb-3">
+                <span>Syllabus</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+              <button onclick="showToast('Descargando Sílabo oficial ISWZ1103 (PDF)...')" class="text-xs font-medium text-[#006FBF] hover:underline">
+                Haga clic para acceder al Silabo del Curso
+              </button>
+            </div>
+
+            <!-- Tarjeta Contenido con módulos (Aula Virtual.jpg) -->
+            <div class="mx-3.5 bg-white rounded-xl p-4 border border-gray-200 shadow-sm space-y-3">
+              <div class="flex items-center gap-2 text-xs font-bold text-gray-800">
+                <span>Contenido</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <!-- Módulo 1: Antes de empezar -->
+                <div onclick="showToast('Módulo: Antes de empezar (4/7 temas completados)')" class="rounded-xl border border-gray-200 overflow-hidden shadow-xs cursor-pointer">
+                  <div class="h-16 bg-gradient-to-br from-[#6C1327] to-[#8A1538] p-2 relative">
+                    <div class="w-10 h-8 border-l border-b border-amber-300/70"></div>
+                  </div>
+                  <div class="p-2.5 space-y-1.5">
+                    <p class="text-[11px] font-semibold text-[#006FBF]">Antes de empezar</p>
+                    <div class="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden"><div class="h-full bg-[#006FBF]" style="width: 57%"></div></div>
+                    <div class="flex justify-between text-[9px] text-gray-500"><span>4/7</span><span>Temas completados</span></div>
+                  </div>
+                </div>
+
+                <!-- Módulo 2: PROGRESO 1 -->
+                <div onclick="showToast('Módulo: PROGRESO 1 (40/45 temas completados)')" class="rounded-xl border border-gray-200 overflow-hidden shadow-xs cursor-pointer">
+                  <div class="h-16 bg-gradient-to-br from-[#5A0E20] to-[#7A1026] p-2 flex items-center justify-center">
+                    <span class="border border-amber-200/70 px-2 py-1 text-[10px] font-bold text-white tracking-wider">PROGRESO 1</span>
+                  </div>
+                  <div class="p-2.5 space-y-1.5">
+                    <p class="text-[11px] font-semibold text-[#006FBF]">PROGRESO 1</p>
+                    <div class="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden"><div class="h-full bg-[#006FBF]" style="width: 89%"></div></div>
+                    <div class="flex justify-between text-[9px] text-gray-500"><span>40/45</span><span>Temas completados</span></div>
+                  </div>
+                </div>
+
+                <!-- Módulo 3: PROGRESO 2 -->
+                <div onclick="showToast('Módulo: PROGRESO 2 (12/38 temas completados)')" class="rounded-xl border border-gray-200 overflow-hidden shadow-xs cursor-pointer">
+                  <div class="h-16 bg-gradient-to-br from-[#6C1327] to-[#4B0B1A] p-2 flex items-center justify-center">
+                    <span class="border border-amber-200/70 px-2 py-1 text-[10px] font-bold text-white tracking-wider">PROGRESO 2</span>
+                  </div>
+                  <div class="p-2.5 space-y-1.5">
+                    <p class="text-[11px] font-semibold text-[#006FBF]">PROGRESO 2</p>
+                    <div class="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden"><div class="h-full bg-[#006FBF]" style="width: 32%"></div></div>
+                    <div class="flex justify-between text-[9px] text-gray-500"><span>12/38</span><span>Temas completados</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 8. PERFIL (Captura: Perfil.png)                                 -->
+        <!-- =============================================================== -->
+        <section id="screen-perfil" data-screen="perfil" class="screen-view hidden absolute inset-0 flex flex-col bg-white">
+          <div class="flex-1 overflow-y-auto no-scrollbar px-5 pt-5 pb-6 space-y-4">
+            <!-- Avatar circular con arco vino + rol Estudiante (Perfil.png) -->
+            <div class="flex flex-col items-center">
+              <div class="w-28 h-28 rounded-full bg-[#F2F2F2] flex items-center justify-center relative">
+                <svg class="w-10 h-10 text-udla-dark" viewBox="0 0 36 36" fill="none">
+                  <path d="M18 6 A12 12 0 1 1 7 23" stroke="#7A1026" stroke-width="3.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="text-xs font-semibold text-gray-600 mt-2.5">Estudiante</span>
+            </div>
+
+            <!-- Tarjeta 1: Correo e ID Banner (Perfil.png) -->
+            <div class="bg-[#F4F4F4] rounded-2xl p-3.5 space-y-3">
+              <div class="flex items-center gap-3 text-xs text-gray-700">
+                <svg class="w-5 h-5 text-udla-dark shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                <span class="font-medium">alejandro.gonzalez@udla.edu.ec</span>
+              </div>
+              <div class="flex items-center gap-3 text-xs text-gray-700">
+                <svg class="w-5 h-5 text-udla-dark shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M14 10h4m-4 4h4"/></svg>
+                <span class="font-medium">A00104829 · Ingeniería de Software</span>
+              </div>
+            </div>
+
+            <!-- Datos de contacto (Perfil.png) -->
+            <div>
+              <h2 class="text-xs font-bold text-gray-700 mb-2">Datos de contacto:</h2>
+              <div class="bg-[#F4F4F4] rounded-2xl p-3.5 space-y-3 relative">
+                <button onclick="showToast('Edición de datos de contacto habilitada')" aria-label="Editar contacto" class="absolute top-3.5 right-3.5 text-udla-dark">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </button>
+                <div class="flex items-center gap-3 text-xs text-gray-700">
+                  <svg class="w-5 h-5 text-udla-dark shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                  <span>+593 99 482 1930</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs text-gray-700">
+                  <svg class="w-5 h-5 text-udla-dark shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/></svg>
+                  <span>Quito, Pichincha · Campus UDLAPark</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs text-gray-700">
+                  <svg class="w-5 h-5 text-udla-dark shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                  <span>alejandro.personal@gmail.com</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botones de opciones inferiores (Perfil.png) -->
+            <div class="space-y-2.5">
+              <button onclick="navigateTo('qr', { reset: true })" class="w-full bg-[#F4F4F4] hover:bg-gray-200/70 rounded-2xl px-4 py-3 flex items-center gap-3.5 text-xs font-medium text-gray-800 transition">
+                <svg class="w-5 h-5 text-udla-dark" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3m4 0h-1m-3 4h4m-4-7h4v3"/></svg>
+                <span>QR de servicios</span>
+              </button>
+              <button onclick="showToast('Mesa de Ayuda UDLA+: soporte@udla.edu.ec')" class="w-full bg-[#F4F4F4] hover:bg-gray-200/70 rounded-2xl px-4 py-3 flex items-center gap-3.5 text-xs font-medium text-gray-800 transition">
+                <svg class="w-5 h-5 text-udla-dark" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3m.08 4h.01"/></svg>
+                <span>Ayuda y soporte</span>
+              </button>
+              <button onclick="showToast('UDLA+ Producción v1.2.3 (167)')" class="w-full bg-[#F4F4F4] hover:bg-gray-200/70 rounded-2xl px-4 py-3 flex items-center gap-3.5 text-xs font-medium text-gray-800 transition">
+                <svg class="w-5 h-5 text-udla-dark" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8v4m0 4h.01"/></svg>
+                <span>Información general</span>
+              </button>
+              <button onclick="showToast('Sesión institucional verificada')" class="w-full bg-[#F4F4F4] hover:bg-red-50 rounded-2xl px-4 py-3 flex items-center gap-3.5 text-xs font-semibold text-udla-primary transition">
+                <svg class="w-5 h-5 text-udla-primary" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span>Cerrar sesión</span>
+              </button>
+            </div>
+
+            <div class="text-center text-[10px] italic text-gray-400 pt-1">
+              <p>Ambiente: PROD</p>
+              <p>Versión: 1.2.3 (167)</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 9. NOTIFICACIONES / ALERTAS (Captura: Notificaciones.jpeg)      -->
+        <!-- =============================================================== -->
+        <section id="screen-alertas" data-screen="alertas" class="screen-view hidden absolute inset-0 flex flex-col bg-white">
+          <header class="px-4 pt-4 pb-2 bg-white shrink-0 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h1 class="text-lg font-extrabold text-gray-900">Notificaciones</h1>
+              <button onclick="markAllAlertsRead()" class="text-[11px] font-bold text-udla-primary hover:underline">Marcar leídas</button>
+            </div>
+            <!-- Buscador redondeado con lupa vino (Notificaciones.jpeg) -->
+            <div class="relative">
+              <input type="text" oninput="renderAlerts(this.value)" placeholder="" class="w-full bg-[#EFEFEF] rounded-full pl-4 pr-11 py-2.5 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-udla-primary/40"/>
+              <svg class="w-5 h-5 text-udla-dark absolute right-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+            </div>
+          </header>
+
+          <div id="alertsList" class="flex-1 overflow-y-auto no-scrollbar divide-y divide-gray-200 pb-6"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 10. UBICACIÓN DE CLASE Y RUTA (De app_udla_unificada (5)_2)     -->
+        <!-- =============================================================== -->
+        <section id="screen-ubicacion" data-screen="ubicacion" class="screen-view hidden absolute inset-0 flex flex-col bg-udla-bg">
+          <header class="bg-gradient-to-r from-udla-dark via-udla-primary to-udla-light text-white px-4 pt-3.5 pb-3.5 rounded-b-[22px] shadow shrink-0 flex items-center justify-between">
+            <button onclick="goBack()" class="flex items-center gap-1 bg-white/15 px-3 py-1.5 rounded-xl text-xs font-bold">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              <span>Volver</span>
+            </button>
+            <h1 class="text-sm font-extrabold">Ubicación de Clase y Ruta</h1>
+            <span class="text-xs font-black">UDLA+</span>
+          </header>
+
+          <div class="flex-1 overflow-y-auto no-scrollbar p-4 pb-8 space-y-3.5">
+            <div class="bg-white rounded-2xl p-3 border border-udla-border shadow-sm">
+              <label class="block text-[10px] font-bold uppercase text-gray-500 mb-1">Cambiar destino de clase</label>
+              <select id="ubicacionClassSelect" onchange="renderUbicacionView(this.value)" class="w-full bg-udla-bg border border-udla-border rounded-xl px-3 py-2 text-xs font-bold text-udla-dark"></select>
+            </div>
+
+            <div class="bg-white rounded-[20px] p-4 border border-udla-border shadow-sm space-y-1.5">
+              <h2 class="text-sm font-extrabold text-gray-900 mb-1.5">Información de la Clase</h2>
+              <p class="text-xs text-gray-800"><span class="font-extrabold text-udla-primary">Materia:</span> <span id="ubiMateria"></span></p>
+              <p class="text-xs text-gray-800"><span class="font-extrabold text-udla-primary">Destino:</span> <span id="ubiDestino"></span></p>
+              <p class="text-xs text-gray-800"><span class="font-extrabold text-udla-primary">Estado:</span> <span class="font-semibold text-emerald-700">Comienza en 45 minutos</span></p>
+            </div>
+
+            <div class="bg-white rounded-[20px] p-4 border border-udla-border shadow-sm space-y-3">
+              <h2 class="text-sm font-extrabold text-gray-900">Guía de Ruta</h2>
+              <div id="ubiWarning" class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-900 font-medium"></div>
+              <ol id="ubiSteps" class="space-y-1.5 text-xs text-gray-700 pl-1"></ol>
+              <p id="ubiTime" class="text-xs font-extrabold text-udla-primary"></p>
+              <div class="bg-udla-bg/70 rounded-2xl p-3 border border-udla-border flex justify-center">
+                <svg id="floorDiagramSvg" viewBox="0 0 290 215" class="w-full max-w-[260px] h-auto"></svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 11. VISTAS COMPLEMENTARIAS DEL MENÚ (Reservas, Evaluación,      -->
+        <!--     Eventos, Clubs, Bus, Progreso, Solicitudes)                 -->
+        <!-- =============================================================== -->
+        <section id="screen-reservas" data-screen="reservas" class="screen-view hidden absolute inset-0 flex flex-col bg-udla-bg">
+          <header class="bg-gradient-to-r from-udla-dark to-udla-primary text-white px-4 py-3.5 rounded-b-[22px] flex items-center justify-between shrink-0">
+            <button onclick="goBack()" class="bg-white/15 px-3 py-1.5 rounded-xl text-xs font-bold">← Volver</button>
+            <h1 class="text-sm font-extrabold">Reservas y Tutorías</h1>
+            <span class="text-xs font-black">UDLA+</span>
+          </header>
+          <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3.5">
+            <div class="grid grid-cols-3 gap-2">
+              <button id="resTab-tutorias" onclick="switchReservaTab('tutorias')" class="py-2.5 rounded-xl text-xs font-extrabold bg-udla-primary text-white">Tutorías</button>
+              <button id="resTab-espacios" onclick="switchReservaTab('espacios')" class="py-2.5 rounded-xl text-xs font-bold bg-white text-udla-dark border border-udla-border">Espacios</button>
+              <button id="resTab-medica" onclick="switchReservaTab('medica')" class="py-2.5 rounded-xl text-xs font-bold bg-white text-udla-dark border border-udla-border">Cita Médica</button>
+            </div>
+            <div class="bg-white rounded-[20px] p-4 border border-udla-border space-y-3">
+              <label class="block text-[10px] font-bold uppercase text-gray-500">Detalle de reserva</label>
+              <select id="resSelectOption" class="w-full bg-udla-bg border border-udla-border rounded-xl px-3 py-2.5 text-xs font-bold text-udla-dark"></select>
+              <div class="grid grid-cols-2 gap-2" id="resSlotsWrap"></div>
+              <button onclick="confirmSimpleReservation()" class="w-full py-3 rounded-xl bg-udla-primary text-white font-extrabold text-xs">Confirmar Reserva</button>
+            </div>
+            <div class="bg-white rounded-[20px] p-4 border border-udla-border space-y-2">
+              <h3 class="text-xs font-extrabold uppercase text-udla-primary">Mis Reservas</h3>
+              <div id="myReservationsList" class="space-y-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-evaluacion" data-screen="evaluacion" class="screen-view hidden absolute inset-0 flex flex-col bg-udla-bg">
+          <header class="bg-gradient-to-r from-udla-dark to-udla-primary text-white px-4 py-3.5 rounded-b-[22px] flex items-center justify-between shrink-0">
+            <button onclick="goBack()" class="bg-white/15 px-3 py-1.5 rounded-xl text-xs font-bold">← Volver</button>
+            <h1 class="text-sm font-extrabold">Evaluación Docente</h1>
+            <span class="text-xs font-black">UDLA+</span>
+          </header>
+          <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3.5">
+            <div class="bg-white rounded-[20px] p-4 border border-udla-border space-y-3">
+              <p class="text-xs text-gray-700">Docente: <strong>Bernarda Cecibel Sandoval Romo</strong> (D-PROGRAMACION II)</p>
+              <div id="evalQuestionsContainer" class="space-y-2.5"></div>
+              <button onclick="showToast('Evaluación docente enviada con éxito ✓')" class="w-full py-3 rounded-xl bg-udla-primary text-white font-extrabold text-xs">Enviar Evaluación</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-eventos" data-screen="eventos" class="screen-view hidden absolute inset-0 flex flex-col bg-udla-bg">
+          <header class="bg-gradient-to-r from-udla-dark to-udla-primary text-white px-4 py-3.5 rounded-b-[22px] flex items-center justify-between shrink-0">
+            <button onclick="goBack()" class="bg-white/15 px-3 py-1.5 rounded-xl text-xs font-bold">← Volver</button>
+            <h1 class="text-sm font-extrabold">Eventos UDLA</h1>
+            <span class="text-xs font-black">UDLA+</span>
+          </header>
+          <div id="eventosList" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3"></div>
+        </section>
+
+        <section id="screen-clubs" data-screen="clubs" class="screen-view hidden absolute inset-0 flex flex-col bg-udla-bg">
+          <header class="bg-gradient-to-r from-udla-dark to-udla-primary text-white px-4 py-3.5 rounded-b-[22px] flex items-center justify-between shrink-0">
+            <button onclick="goBack()" class="bg-white/15 px-3 py-1.5 rounded-xl text-xs font-bold">← Volver</button>
+            <h1 class="text-sm font-extrabold">Clubs Universitarios</h1>
+            <span class="text-xs font-black">UDLA+</span>
+          </header>
+          <div id="clubsList" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3"></div>
+        </section>
+
+        <section id="screen-bus" data-screen="bus" class="screen-view hidden absolute inset-0 flex flex-col bg-udla-bg">
+          <header class="bg-gradient-to-r from-udla-dark to-udla-primary text-white px-4 py-3.5 rounded-b-[22px] flex items-center justify-between shrink-0">
+            <button onclick="goBack()" class="bg-white/15 px-3 py-1.5 rounded-xl text-xs font-bold">← Volver</button>
+            <h1 class="text-sm font-extrabold">Bus UDLA en Vivo</h1>
+            <span class="text-xs font-black">UDLA+</span>
+          </header>
+          <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
+            <div class="bg-white rounded-[20px] p-4 border border-udla-border space-y-2">
+              <div class="flex justify-between items-center">
+                <p class="text-sm font-extrabold text-udla-dark">Ruta Eloy Alfaro — UDLAPark</p>
+                <span class="text-xs font-black bg-udla-soft text-udla-dark px-2.5 py-1 rounded-lg">5 min</span>
+              </div>
+              <p class="text-xs text-gray-500">Parada cercana: Av. Eloy Alfaro y Portugal · Bus #04 (14 asientos libres)</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-progreso" data-screen="progreso" class="screen-view hidden absolute inset-0 flex flex-col bg-udla-bg">
+          <header class="bg-gradient-to-r from-udla-dark to-udla-primary text-white px-4 py-3.5 rounded-b-[22px] flex items-center justify-between shrink-0">
+            <button onclick="goBack()" class="bg-white/15 px-3 py-1.5 rounded-xl text-xs font-bold">← Volver</button>
+            <h1 class="text-sm font-extrabold">Cálculo de Progreso y Notas</h1>
+            <span class="text-xs font-black">UDLA+</span>
+          </header>
+          <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
+            <div class="bg-white rounded-[20px] p-4 border border-udla-border space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-bold text-gray-600">Simulador (25% / 35% / 40%)</span>
+                <span id="calcFinalGrade" class="text-base font-black bg-udla-primary text-white px-3 py-1 rounded-xl">8.75</span>
+              </div>
+              <input id="rangeP1" type="range" min="0" max="10" step="0.1" value="8.6" oninput="updateProgressCalculator()" class="w-full accent-[#6C1327]"/>
+              <input id="rangeP2" type="range" min="0" max="10" step="0.1" value="8.8" oninput="updateProgressCalculator()" class="w-full accent-[#6C1327]"/>
+              <input id="rangeP3" type="range" min="0" max="10" step="0.1" value="8.8" oninput="updateProgressCalculator()" class="w-full accent-[#6C1327]"/>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-solicitudes" data-screen="solicitudes" class="screen-view hidden absolute inset-0 flex flex-col bg-udla-bg">
+          <header class="bg-gradient-to-r from-udla-dark to-udla-primary text-white px-4 py-3.5 rounded-b-[22px] flex items-center justify-between shrink-0">
+            <button onclick="goBack()" class="bg-white/15 px-3 py-1.5 rounded-xl text-xs font-bold">← Volver</button>
+            <h1 class="text-sm font-extrabold">Solicitud Estudiante</h1>
+            <span class="text-xs font-black">UDLA+</span>
+          </header>
+          <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
+            <div class="bg-white rounded-[20px] p-4 border border-udla-border space-y-3">
+              <select class="w-full bg-udla-bg border border-udla-border rounded-xl px-3 py-2.5 text-xs font-bold text-udla-dark">
+                <option>Certificado de Matrícula Vigente</option>
+                <option>Récord Académico Oficial</option>
+                <option>Justificación de Inasistencia</option>
+              </select>
+              <button onclick="showToast('Solicitud académica enviada ✓')" class="w-full py-3 rounded-xl bg-udla-primary text-white font-extrabold text-xs">Enviar Solicitud</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- =================================================================== -->
+      <!-- BARRA INFERIOR PERSISTENTE (Inicio, Acceso QR, Menú, Perfil,        -->
+      <!-- Alertas (3) — Presente en todas las capturas)                       -->
+      <!-- =================================================================== -->
+      <nav id="bottomNav" class="bg-white border-t border-gray-200 px-1 pt-1.5 pb-2 shrink-0 z-30">
+        <div class="grid grid-cols-5 items-center">
+          <button onclick="navigateTo('inicio', { reset: true })" data-tab="inicio" class="nav-tab flex flex-col items-center justify-center gap-0.5 py-1 text-udla-primary transition">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span class="text-[10px] font-bold">Inicio</span>
+          </button>
+
+          <button onclick="navigateTo('qr', { reset: true })" data-tab="qr" class="nav-tab flex flex-col items-center justify-center gap-0.5 py-1 text-gray-500 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3m4 0h-1m-3 4h4m-4-7h4v3"/></svg>
+            <span class="text-[10px] font-medium">Acceso QR</span>
+          </button>
+
+          <button onclick="navigateTo('menu', { reset: true })" data-tab="menu" class="nav-tab flex flex-col items-center justify-center gap-0.5 py-1 text-gray-500 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <span class="text-[10px] font-medium">Menú</span>
+          </button>
+
+          <button onclick="navigateTo('perfil', { reset: true })" data-tab="perfil" class="nav-tab flex flex-col items-center justify-center gap-0.5 py-1 text-gray-500 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 12a3 3 0 100-6 3 3 0 000 6zm-5 6.5a5 5 0 0110 0"/></svg>
+            <span class="text-[10px] font-medium">Perfil</span>
+          </button>
+
+          <button onclick="navigateTo('alertas', { reset: true })" data-tab="alertas" class="nav-tab relative flex flex-col items-center justify-center gap-0.5 py-1 text-gray-500 transition">
+            <div class="relative">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+              <span id="navAlertBadge" class="hidden absolute -top-1 -right-1.5 min-w-[14px] h-3.5 px-1 rounded-full bg-udla-card text-udla-dark text-[8px] font-extrabold flex items-center justify-center">3</span>
+            </div>
+            <span id="navAlertText" class="text-[10px] font-medium">Alertas (3)</span>
+          </button>
+        </div>
+        <div class="iphone-home-bar w-[128px] h-[4px] rounded-full bg-gray-900/80 mx-auto mt-1.5"></div>
+      </nav>
+
+      <!-- =================================================================== -->
+      <!-- MODALES (Asistencia QR/Código, Subir Deber y Nueva Tarea)           -->
+      <!-- =================================================================== -->
+
+      <!-- MODAL ASISTENCIA (Desde Inicio flecha.png -> Registrar asistencia) -->
+      <div id="attendanceModal" onclick="handleModalBackdrop(event, 'attendanceModal')" class="modal-backdrop hidden absolute inset-0 z-[60] bg-black/65 flex items-end justify-center">
+        <div class="bg-white w-full rounded-t-[26px] max-h-[88%] shadow-2xl flex flex-col overflow-hidden animate-sheet">
+          <div class="bg-udla-dark text-white px-5 py-3.5 flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-extrabold">Registrar Asistencia</h2>
+              <p id="attClassName" class="text-[11px] text-rose-200">Programación II</p>
+            </div>
+            <button onclick="closeModal('attendanceModal')" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">✕</button>
+          </div>
+          <div class="p-4 space-y-3.5 overflow-y-auto">
+            <div class="relative w-full h-40 bg-gray-950 rounded-2xl overflow-hidden flex items-center justify-center">
+              <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+              <p id="cameraStatusMsg" class="text-xs text-white/90 font-semibold px-4 text-center">Escanea el QR proyectado en el aula</p>
+              <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <div class="relative w-32 h-32 border-2 border-rose-400/70 rounded-xl">
+                  <div class="w-full h-0.5 bg-rose-400 animate-scan"></div>
+                </div>
+              </div>
+            </div>
+            <button onclick="completeAttendance('Escaneo QR')" class="w-full py-2.5 rounded-xl bg-udla-primary text-white font-extrabold text-xs">Simular escaneo QR exitoso</button>
+            <div class="bg-udla-bg rounded-2xl p-3 border border-udla-border space-y-2.5">
+              <p class="text-[11px] font-bold text-udla-dark text-center">O ingresa el código de 6 dígitos</p>
+              <div class="grid grid-cols-6 gap-1.5">
+                <input type="text" maxlength="1" class="otp-box h-10 text-center font-black text-udla-dark bg-white border border-udla-border rounded-lg"/>
+                <input type="text" maxlength="1" class="otp-box h-10 text-center font-black text-udla-dark bg-white border border-udla-border rounded-lg"/>
+                <input type="text" maxlength="1" class="otp-box h-10 text-center font-black text-udla-dark bg-white border border-udla-border rounded-lg"/>
+                <input type="text" maxlength="1" class="otp-box h-10 text-center font-black text-udla-dark bg-white border border-udla-border rounded-lg"/>
+                <input type="text" maxlength="1" class="otp-box h-10 text-center font-black text-udla-dark bg-white border border-udla-border rounded-lg"/>
+                <input type="text" maxlength="1" class="otp-box h-10 text-center font-black text-udla-dark bg-white border border-udla-border rounded-lg"/>
+              </div>
+              <button onclick="verifyAttendanceCode()" class="w-full py-2.5 rounded-xl bg-udla-dark text-white font-extrabold text-xs">Confirmar Código</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL SUBIR / ENTREGAR TAREA (De app_udla_unificada (5)_2.html) -->
+      <div id="taskDetailModal" onclick="handleModalBackdrop(event, 'taskDetailModal')" class="modal-backdrop hidden absolute inset-0 z-[65] bg-black/60 flex items-end justify-center">
+        <div class="bg-white w-full rounded-t-[26px] shadow-2xl overflow-hidden animate-sheet">
+          <div class="bg-udla-dark text-white px-5 py-3.5 flex items-center justify-between">
+            <div>
+              <span id="tdBadge" class="text-[10px] font-bold bg-white/15 px-2 py-0.5 rounded-full">Entrega: HOY</span>
+              <h2 id="tdTitle" class="text-sm font-extrabold mt-1">Tarea</h2>
+            </div>
+            <button onclick="closeModal('taskDetailModal')" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">✕</button>
+          </div>
+          <div class="p-4 space-y-3.5">
+            <p id="tdDesc" class="text-xs text-gray-700 bg-udla-bg p-3 rounded-xl border border-udla-border"></p>
+            <div id="tdUploadArea" class="space-y-2.5">
+              <label for="tdFileInput" class="block border-2 border-dashed border-udla-primary/40 bg-udla-soft/40 rounded-2xl p-4 text-center cursor-pointer">
+                <input id="tdFileInput" type="file" class="hidden" onchange="handleTaskFileSelect(event)"/>
+                <p id="tdFileName" class="text-xs font-extrabold text-udla-dark">Seleccionar archivo (PDF / ZIP / DOCX)</p>
+              </label>
+              <button onclick="submitTaskDelivery()" class="w-full py-3 rounded-xl bg-udla-primary text-white font-extrabold text-xs">Subir y Entregar Deber</button>
+            </div>
+            <div id="tdDeliveredBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
+              <p class="text-xs font-extrabold text-emerald-800">Entregado ✓</p>
+              <p id="tdDeliveredFile" class="text-[11px] text-emerald-700"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL NUEVA TAREA (+ Tarea Nueva en Tareas.png y Cronograma.png) -->
+      <div id="newTaskModal" onclick="handleModalBackdrop(event, 'newTaskModal')" class="modal-backdrop hidden absolute inset-0 z-[65] bg-black/60 flex items-end justify-center">
+        <div class="bg-white w-full rounded-t-[26px] shadow-2xl overflow-hidden animate-sheet">
+          <div class="bg-udla-dark text-white px-5 py-3.5 flex items-center justify-between">
+            <h2 class="text-sm font-extrabold">Nueva Tarea</h2>
+            <button onclick="closeModal('newTaskModal')" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">✕</button>
+          </div>
+          <div class="p-4 space-y-3">
+            <input id="ntTitle" type="text" placeholder="Título de la tarea (Ej. Taller #2)" class="w-full bg-udla-bg border border-udla-border rounded-xl px-3.5 py-2.5 text-xs font-semibold"/>
+            <select id="ntUrgency" class="w-full bg-udla-bg border border-udla-border rounded-xl px-3 py-2.5 text-xs font-bold text-udla-dark">
+              <option value="today">Por Hacer (Entrega: HOY)</option>
+              <option value="pending">Pendiente (Entrega: 3 Días)</option>
+            </select>
+            <button onclick="createNewTask()" class="w-full py-3 rounded-xl bg-udla-primary text-white font-extrabold text-xs">Guardar Tarea</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast flotante -->
+      <div id="toastBanner" class="pointer-events-none opacity-0 translate-y-3 transition-all duration-200 absolute bottom-16 left-4 right-4 z-[80] bg-gray-900/95 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="toastText">Listo</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT OPTIMIZADO Y MODULAR                                       -->
+  <!-- ===================================================================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. DATOS DEL PROTOTIPO (Capturas + app_udla_unificada (5)_2.html)
+    // -------------------------------------------------------------------------
+    const WEEK_DAYS = [
+      { key: 'Lun', label: 'LUNES', num: '9' },
+      { key: 'Mar', label: 'MARTES', num: '10' },
+      { key: 'Mié', label: 'MIER', num: '11' },
+      { key: 'Jue', label: 'JUEVES', num: '12' },
+      { key: 'Vie', label: 'VIERNES', num: '13' },
+      { key: 'Sáb', label: 'SÁBADO', num: '14' },
+      { key: 'Dom', label: 'DOM', num: '15' },
+    ];
+
+    const CLASSES_DATA = [
+      {
+        id: 'prog2',
+        code: 'ISWZ1103',
+        name: 'D-PROGRAMACION II',
+        displayName: 'PROGRAMACIÓN II',
+        professor: 'BERNARDA SANDOVAL',
+        room: 'UPO | 106',
+        floor: 1,
+        absencePct: '13,64%',
+        buildingNote: 'Ingresa por el edificio UPO y sube al aula 106 (Primer Piso).',
+        steps: ['1. Ubícate en el hall principal del bloque UPO.', '2. Sube 1 nivel hacia el Aula UPO | 106.'],
+        etaMin: 3,
+        schedule: [
+          { day: 'Mar', label: '09:10\n11:15', modality: 'Presencial' },
+          { day: 'Jue', label: '09:10\n11:15', modality: 'Presencial' },
+        ],
+      },
+      {
+        id: 'prob',
+        code: 'MAT204',
+        name: 'D-PROBABILIDADES Y ESTADISTICA',
+        displayName: 'PROBABILIDADES Y ESTADÍSTICA',
+        professor: 'CARLOS RAMÍREZ',
+        room: 'UPO | 204',
+        floor: 1,
+        absencePct: '9,09%',
+        buildingNote: 'Acceso directo por las gradas centrales al segundo nivel.',
+        steps: ['1. Ingresa al bloque UPO.', '2. Dirígete al Aula UPO | 204.'],
+        etaMin: 3,
+        schedule: [
+          { day: 'Lun', label: '11:25\n13:30', modality: 'Presencial' },
+          { day: 'Mié', label: '11:25\n13:30', modality: 'Presencial' },
+        ],
+      },
+      {
+        id: 'quimica',
+        code: 'QUI208',
+        name: 'QUÍMICA ORGÁNICA II',
+        displayName: 'QUÍMICA ORGÁNICA II',
+        professor: 'ESTEBAN PAREDES',
+        room: 'Aula -320 (Subsuelo 3)',
+        floor: -3,
+        absencePct: '15,00%',
+        buildingNote: 'Las escaleras principales NO bajan al subsuelo. Ascensor solo disponible para casos excepcionales.',
+        steps: ['1. Ubícate en el Patio Central.', '2. Desciende al Subsuelo 3 usando las escaleras de emergencia.'],
+        etaMin: 4,
+        schedule: [
+          { day: 'Vie', label: '14:00\n15:30', modality: 'Presencial' },
+        ],
+      },
+    ];
+
+    // Compañeros exactos de Compañeros.jpg
+    const STUDENTS_DATA = [
+      { name: 'MOLINA/PEÑAFIEL DIEGO LENIN', email: 'diego.molina.penafiel@udla.edu.ec' },
+      { name: 'CHIGUANO/ERAZO MATIAS GABRIEL', email: 'matias.chiguano@udla.edu.ec' },
+      { name: 'CHAVEZ/RUIZ CRISTINA BELEN', email: 'cristina.chavez.ruiz@udla.edu.ec' },
+      { name: 'PILLAJO/PERALTA ANA MARIA', email: 'ana.pillajo.peralta@udla.edu.ec' },
+      { name: 'CHANGO/OTO EDUARDO SEBASTIAN', email: 'eduardo.chango@udla.edu.ec' },
+      { name: 'CALVOPIÑA/VERGARA ESTEBAN ANDRÉS', email: 'esteban.calvopina@udla.edu.ec' },
+      { name: 'CASERES/PEÑAHERRERA JARDI ALESSANDRO', email: 'jardi.caseres@udla.edu.ec' },
+      { name: 'LUZON/GUAMANZARA CAMILA SUSANA', email: 'camila.luzon@udla.edu.ec' },
+      { name: 'EGAS/POZO KEVIN ALEXANDER', email: 'kevin.egas.pozo@udla.edu.ec' },
+    ];
+
+    // Tareas exactas de Tareas.png + vinculadas a clases
+    let TASKS_DATA = [
+      { id: 't1', classId: 'prog2', title: 'Trabajo Grupal - Vida001', day: '18', month: 'oct', due: 'Entrega: HOY', urgency: 'today', delivered: false, fileName: '', desc: 'Subir el informe grupal en PDF antes de las 23:59.' },
+      { id: 't3', classId: 'prog2', title: 'Taller #1 - Cálculo I', day: '18', month: 'oct', due: 'Entrega: Mañana', urgency: 'pending', delivered: false, fileName: '', desc: 'Resolver los ejercicios propuestos y adjuntar evidencia.' },
+      { id: 't4', classId: 'prog2', title: 'Investigación bytes - Algoritmos', day: '21', month: 'oct', due: 'Entrega: 3 Días', urgency: 'pending', delivered: false, fileName: '', desc: 'Implementar estructuras de datos y subir código comprimido.' },
+      { id: 't5', classId: 'prob', title: 'Invs. Jerarquias - Int.Software', day: '25', month: 'oct', due: 'Entrega: 7 Días', urgency: 'pending', delivered: false, fileName: '', desc: 'Documento de investigación sobre arquitectura de software.' },
+    ];
+
+    // Notificaciones exactas de Notificaciones.jpeg
+    let ALERTS_DATA = [
+      { id: 'a1', title: 'Notificación Inicio de Clase', body: 'No hay clases próximas a empezar.', date: '', read: false, highlight: false },
+      { id: 'a2', title: 'Notificación de Foto Institucional', body: "Tu fotografía no se encuentra registrada en el sistema. Por favor carga tu foto dentro de la aplicación UDLA+, presionando el botón '+' de la foto en la sección 'Usuario'", date: '', read: false, highlight: false },
+      { id: 'a3', title: '🎬 ¡Todavía estás a tiempo de ser parte de nuestro próximo comercial UDLA!', body: '¿No pudiste asistir al casting anterior? ¡Esta es tu oportunidad! ❤️ Hoy estaremos realizando el casting para nuestro comercial UDLA 2026/2027.\n\n¡Anímate a participar!\n...\nVer más', date: '13/11/2026 1:49:23 a.m.', read: false, highlight: true },
+      { id: 'a4', title: '🎬✨ ¡Es momento de demostrar tu talento frente a las cámaras!', body: 'En la UDLA estamos buscando a los protagonistas de nuestro próximo comercial 2026/2027. 🎥\nSi eres estudiante, docente o colaborador de la UDLA, esta es tu oportunidad de vivir una experiencia diferente.\n¡La participación es remunerada!\nVer más', date: '27/10/2026 12:16:49 p.m.', read: true, highlight: false },
+      { id: 'a5', title: 'Mentor UDLA ya tiene WhatsApp.', body: '📲 Guarda el contacto y escríbele cuando necesites orientación durante tu vida universitaria. ✨', date: '', read: true, highlight: false },
+    ];
+
+    const state = {
+      currentScreen: 'inicio',
+      history: ['inicio'],
+      carouselIndex: 0,
+      selectedDay: 'Mar',
+      htTab: 'horario',
+      activeClassId: 'prog2',
+      activeTaskId: null,
+      selectedFileName: '',
+      qrSeconds: 29,
+      resTab: 'tutorias',
+      reservations: [{ type: 'Tutoría', detail: 'PROGRAMACIÓN II · Bernarda Sandoval', when: 'Vie · 16:00' }],
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. NAVEGACIÓN PRINCIPAL Y BARRA INFERIOR PERSISTENTE
+    // -------------------------------------------------------------------------
+    const ROOT_TABS = ['inicio', 'qr', 'menu', 'perfil', 'alertas'];
+
+    function navigateTo(screenId, opts = {}) {
+      closeAllModals();
+      const target = document.getElementById(`screen-${screenId}`);
+      if (!target) return;
+
+      document.querySelectorAll('.screen-view').forEach(s => s.classList.add('hidden'));
+      target.classList.remove('hidden');
+
+      if (opts.reset) state.history = [screenId];
+      else if (state.currentScreen !== screenId) state.history.push(screenId);
+      state.currentScreen = screenId;
+
+      updateBottomNav(screenId);
+
+      if (screenId === 'horario-tareas') { renderWeekDays(); renderHtClasses(); renderHtTasks(); }
+      else if (screenId === 'menu-clase') { renderMenuClase(opts.classId || state.activeClassId); }
+      else if (screenId === 'companeros') { renderCompanerosList(); }
+      else if (screenId === 'ubicacion') { renderUbicacionView(opts.classId || state.activeClassId); }
+      else if (screenId === 'alertas') { renderAlerts(); }
+      else if (screenId === 'reservas') { switchReservaTab(opts.resTab || 'tutorias'); }
+      else if (screenId === 'evaluacion') { renderEvalQuestions(); }
+      else if (screenId === 'eventos') { renderActivityCards('eventosList', 'Evento'); }
+      else if (screenId === 'clubs') { renderActivityCards('clubsList', 'Club'); }
+    }
+
+    function goBack() {
+      closeAllModals();
+      if (state.history.length > 1) {
+        state.history.pop();
+        const prev = state.history[state.history.length - 1];
+        document.querySelectorAll('.screen-view').forEach(s => s.classList.add('hidden'));
+        document.getElementById(`screen-${prev}`)?.classList.remove('hidden');
+        state.currentScreen = prev;
+        updateBottomNav(prev);
+      } else {
+        navigateTo('inicio', { reset: true });
+      }
+    }
+
+    function updateBottomNav(screenId) {
+      let activeTab = screenId;
+      if (!ROOT_TABS.includes(screenId)) {
+        activeTab = ['horario-tareas', 'menu-clase', 'companeros', 'aula-virtual'].includes(screenId) && state.history[0] === 'inicio'
+          ? 'inicio' : 'menu';
+      }
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const match = btn.dataset.tab === activeTab;
+        btn.classList.toggle('text-udla-primary', match);
+        btn.classList.toggle('font-bold', match);
+        btn.classList.toggle('text-gray-500', !match);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. INICIO: CARRUSEL + PANEL DESPLEGABLE (Inicio-principal / Inicio flecha)
+    // -------------------------------------------------------------------------
+    function goToSlide(idx) {
+      state.carouselIndex = (idx + 3) % 3;
+      document.getElementById('carouselTrack').style.transform = `translateX(-${state.carouselIndex * 100}%)`;
+      document.querySelectorAll('.carousel-dot').forEach((d, i) => {
+        d.className = i === state.carouselIndex
+          ? 'carousel-dot w-2.5 h-2.5 rounded-full bg-[#D91C2B] transition-all'
+          : 'carousel-dot w-2 h-2 rounded-full bg-white transition-all';
+      });
+    }
+    function moveCarousel(delta) { goToSlide(state.carouselIndex + delta); }
+
+    function toggleHomeDrawer(open) {
+      document.getElementById('homeQuickDrawer').classList.toggle('hidden', !open);
+    }
+
+    function toggleMenuAcademico() {
+      document.getElementById('menuAcademicoExtra').classList.toggle('hidden');
+      document.getElementById('menuAcadChevron').classList.toggle('rotate-180');
+    }
+
+    function refreshQrTimer() {
+      state.qrSeconds = 30;
+      document.getElementById('qrSecondsText').textContent = '30 s';
+      document.getElementById('qrProgressBar').style.width = '100%';
+      showToast('Código QR actualizado');
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. HORARIO Y TAREAS (Horarios y tareas.png, Tareas.png, Cronograma.png)
+    // -------------------------------------------------------------------------
+    function renderWeekDays() {
+      const wrap = document.getElementById('htWeekDays');
+      wrap.innerHTML = WEEK_DAYS.map(d => {
+        const active = d.key === state.selectedDay;
+        return `
+          <button onclick="selectHtDay('${d.key}')" class="py-2 rounded-xl flex flex-col items-center justify-center transition ${
+            active ? 'bg-[#7A1026] text-white shadow-sm' : 'bg-[#F3ECEE] text-gray-700'
+          }">
+            <span class="text-[8px] font-bold uppercase ${active ? 'text-rose-100' : 'text-gray-500'}">${d.label}</span>
+            <span class="text-sm font-extrabold mt-0.5">${d.num}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectHtDay(dayKey) {
+      state.selectedDay = dayKey;
+      renderWeekDays();
+      renderHtClasses();
+    }
+
+    function shiftWeek(dir) { showToast(dir > 0 ? 'Semana siguiente: 16 - 22 Nov' : 'Semana anterior: 2 - 8 Nov'); }
+
+    function switchHtTab(tab) {
+      state.htTab = tab;
+      ['horario', 'tareas', 'cronograma'].forEach(t => {
+        const btn = document.getElementById(`htTab-${t}`);
+        const view = document.getElementById(`htView-${t}`);
+        const isActive = t === tab;
+        view.classList.toggle('hidden', !isActive);
+        btn.className = isActive
+          ? 'pb-2 text-center border-b-2 border-[#7A1026] text-[#7A1026] font-bold transition'
+          : 'pb-2 text-center border-b-2 border-transparent text-gray-500 transition';
+      });
+      if (tab === 'tareas') renderHtTasks();
+    }
+
+    // Renderiza la tarjeta de clase exactamente como en Horarios y tareas.png
+    function renderHtClasses() {
+      const wrap = document.getElementById('htClassesContainer');
+      const items = [];
+      CLASSES_DATA.forEach(cls => cls.schedule.forEach(s => { if (s.day === state.selectedDay) items.push({ cls, s }); }));
+
+      if (!items.length) {
+        wrap.innerHTML = `<div class="bg-[#F3F1F2] rounded-2xl p-5 text-center text-xs text-gray-600 font-medium">No hay clases registradas este día.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = items.map(({ cls, s }) => `
+        <div onclick="openMenuClase('${cls.id}')" class="flex items-center gap-3 cursor-pointer active:scale-[0.99] transition">
+          <div class="text-[11px] font-semibold text-gray-700 leading-tight whitespace-pre-line w-10 text-right shrink-0">${s.label}</div>
+          <div class="relative flex flex-col items-center self-stretch justify-center">
+            <div class="w-[1.5px] flex-1 bg-gray-300"></div>
+            <span class="w-2.5 h-2.5 rounded-full bg-black my-1"></span>
+            <div class="w-[1.5px] flex-1 bg-gray-300"></div>
+          </div>
+          <div class="flex-1 bg-[#EFEFEF] hover:bg-[#E7E2E4] rounded-2xl p-3.5 flex items-center justify-between gap-2">
+            <div class="space-y-1">
+              <p class="text-xs font-extrabold text-gray-900">${cls.name}</p>
+              <div class="flex items-center gap-1.5 text-[11px] text-gray-600">
+                <svg class="w-3.5 h-3.5 text-udla-dark shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/></svg>
+                <span>${cls.room}</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px] text-gray-600">
+                <svg class="w-3.5 h-3.5 text-udla-dark shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0113 0"/></svg>
+                <span>${cls.professor}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 text-[11px] font-semibold text-gray-600 shrink-0">
+              <svg class="w-4 h-4 text-udla-dark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2"/><path d="M9 12l3-2 3 2v5m-6 0l2-3"/></svg>
+              <span>${s.modality}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Renderiza Tareas.png (Por Hacer + Pendientes)
+    function renderHtTasks() {
+      const urgentWrap = document.getElementById('htUrgentTasks');
+      const pendingWrap = document.getElementById('htPendingTasks');
+      const urgent = TASKS_DATA.filter(t => !t.delivered && t.urgency === 'today');
+      const pending = TASKS_DATA.filter(t => !t.delivered && t.urgency !== 'today');
+
+      urgentWrap.innerHTML = urgent.length
+        ? urgent.map(t => `
+            <div onclick="openTaskDetail('${t.id}')" class="bg-udla-dark text-white rounded-2xl p-3.5 flex items-center gap-3 shadow-sm cursor-pointer">
+              <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-extrabold truncate">${t.title}</p>
+                <p class="text-[11px] text-rose-200">${t.due}</p>
+              </div>
+              <span class="text-[10px] font-bold bg-white/20 px-2.5 py-1 rounded-lg">Subir</span>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-emerald-700 font-semibold bg-emerald-50 p-3 rounded-xl">Sin tareas urgentes para hoy ✓</p>`;
+
+      pendingWrap.innerHTML = pending.map((t, idx) => `
+        <div onclick="openTaskDetail('${t.id}')" class="${idx === 0 ? 'bg-[#914C5E] text-white' : idx === 1 ? 'bg-[#DFCFD4] text-gray-900' : 'bg-[#EFE8EA] text-gray-900'} rounded-2xl p-3.5 flex items-center gap-3 cursor-pointer">
+          <div class="w-9 text-center leading-tight shrink-0">
+            <p class="text-sm font-black">${t.day}</p>
+            <p class="text-[10px] opacity-80">${t.month}</p>
+          </div>
+          <div class="h-7 w-[1px] bg-current opacity-25"></div>
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold truncate">${t.title}</p>
+            <p class="text-[10px] opacity-80">${t.due}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. MENÚ DE CLASE (Menu clase.png + Compañeros + Aula Virtual + Ruta + Tareas)
+    // -------------------------------------------------------------------------
+    function openMenuClase(classId) {
+      state.activeClassId = classId;
+      navigateTo('menu-clase', { classId });
+    }
+
+    function renderMenuClase(classId) {
+      const cls = CLASSES_DATA.find(c => c.id === classId) || CLASSES_DATA[0];
+      document.getElementById('mcTitle').textContent = cls.displayName;
+      document.getElementById('mcMateriaRow').textContent = cls.name;
+      document.getElementById('mcAbsencePct').textContent = cls.absencePct;
+      document.getElementById('compCourseTitle').textContent = cls.name;
+
+      // Renderizar tareas de esta clase con botón Subir (basado en app_udla_unificada (5)_2.html)
+      const tasks = TASKS_DATA.filter(t => t.classId === cls.id);
+      const wrap = document.getElementById('mcClassTasksList');
+      wrap.innerHTML = tasks.length
+        ? tasks.map(t => t.delivered
+            ? `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex items-center justify-between">
+                <div><p class="text-xs font-bold text-emerald-900">${t.title}</p><p class="text-[10px] text-emerald-700">Entregado ✓ (${t.fileName})</p></div>
+                <span class="text-[10px] font-extrabold text-emerald-700">Listo</span>
+               </div>`
+            : `<div onclick="openTaskDetail('${t.id}')" class="bg-white rounded-xl p-2.5 border border-udla-dark/20 flex items-center justify-between cursor-pointer">
+                <div class="min-w-0 pr-2"><p class="text-xs font-extrabold text-gray-900 truncate">${t.title}</p><p class="text-[10px] text-udla-primary font-semibold">${t.due}</p></div>
+                <button type="button" class="px-3 py-1 rounded-lg bg-udla-dark text-white text-[11px] font-bold shrink-0">Subir</button>
+               </div>`
+          ).join('')
+        : `<p class="text-xs text-gray-700">No hay tareas pendientes en esta materia.</p>`;
+    }
+
+    function renderCompanerosList(query = '') {
+      const wrap = document.getElementById('compStudentsList');
+      const filtered = STUDENTS_DATA.filter(s => s.name.toLowerCase().includes(query.toLowerCase()) || s.email.toLowerCase().includes(query.toLowerCase()));
+      wrap.innerHTML = filtered.map(s => `
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-gray-800">${s.name}</p>
+            <p class="text-xs text-gray-500">${s.email}</p>
+          </div>
+          <button onclick="showToast('Iniciando chat en Teams con ${s.name.split('/')[0]}...')" class="p-1 active:scale-90 transition" title="Teams">
+            <svg viewBox="0 0 24 24" class="w-6 h-6"><rect x="2" y="6" width="12" height="12" rx="2" fill="#4B53BC"/><text x="8" y="15" text-anchor="middle" fill="#FFF" font-size="9" font-weight="800">T</text><circle cx="17.5" cy="7.5" r="2.5" fill="#7B83EB"/><path d="M14 11h6a2 2 0 012 2v4a2 2 0 01-2 2h-6v-8z" fill="#7B83EB"/></svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. UBICACIÓN DE CLASE Y RUTA (Reutilizada desde app_udla_unificada (5)_2)
+    // -------------------------------------------------------------------------
+    function renderUbicacionView(classId = 'prog2') {
+      const sel = document.getElementById('ubicacionClassSelect');
+      if (sel && !sel.options.length) sel.innerHTML = CLASSES_DATA.map(c => `<option value="${c.id}">${c.displayName} — ${c.room}</option>`).join('');
+      if (sel) sel.value = classId;
+      const cls = CLASSES_DATA.find(c => c.id === classId) || CLASSES_DATA[0];
+      document.getElementById('ubiMateria').textContent = `${cls.displayName} (${cls.schedule[0].label.replace('\n', ' - ')})`;
+      document.getElementById('ubiDestino').textContent = cls.room;
+      document.getElementById('ubiWarning').textContent = cls.buildingNote;
+      document.getElementById('ubiSteps').innerHTML = cls.steps.map(s => `<li class="font-medium">${s}</li>`).join('');
+      document.getElementById('ubiTime').textContent = `Tiempo estimado de llegada: ${cls.etaMin} minutos.`;
+      drawFloorDiagram(cls.floor, cls.room.split('(')[0].trim());
+    }
+
+    function drawFloorDiagram(targetFloor, shortRoom) {
+      const svg = document.getElementById('floorDiagramSvg');
+      const floors = [1, 0, -1, -2, -3];
+      const startY = 16, rowH = 36, userCenterY = startY + rowH / 2;
+      const targetIdx = Math.max(0, floors.indexOf(targetFloor));
+      const targetCenterY = startY + targetIdx * rowH + rowH / 2;
+      const rows = floors.map((fl, i) => {
+        const y = startY + i * rowH;
+        const isDest = fl === targetFloor, isHere = fl === 1;
+        return `
+          <rect x="24" y="${y}" width="136" height="${rowH}" fill="${isDest ? '#F5E8EC' : '#FFFFFF'}" stroke="#1F2937" stroke-width="2.2"/>
+          <text x="172" y="${y + 23}" fill="#111827" font-size="12" font-weight="800">${fl}</text>
+          ${isHere ? `<text x="192" y="${y + 22}" fill="#374151" font-size="10" font-weight="700">Estás Aquí</text>` : ''}
+          ${isDest && !isHere ? `<text x="192" y="${y + 22}" fill="#6C1327" font-size="10" font-weight="800">${shortRoom}</text>` : ''}
+        `;
+      }).join('');
+      const arrow = targetFloor === 1
+        ? `<line x1="164" y1="${userCenterY}" x2="128" y2="${userCenterY}" stroke="#6C1327" stroke-width="3" class="route-dash"/>`
+        : `<path d="M164 ${userCenterY} L134 ${userCenterY} L134 ${targetCenterY - 6}" fill="none" stroke="#6C1327" stroke-width="3" class="route-dash"/><polygon points="128,${targetCenterY - 8} 140,${targetCenterY - 8} 134,${targetCenterY + 4}" fill="#6C1327"/>`;
+      svg.innerHTML = `<line x1="18" y1="${startY}" x2="166" y2="${startY}" stroke="#111827" stroke-width="4.5"/>${rows}<line x1="12" y1="${startY + 5 * rowH}" x2="178" y2="${startY + 5 * rowH}" stroke="#111827" stroke-width="3.5"/>${arrow}`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. MODALES: SUBIR TAREA, ASISTENCIA Y NOTIFICACIONES
+    // -------------------------------------------------------------------------
+    function openTaskDetail(taskId) {
+      const t = TASKS_DATA.find(x => x.id === taskId);
+      if (!t) return;
+      state.activeTaskId = taskId;
+      state.selectedFileName = '';
+      document.getElementById('tdBadge').textContent = t.delivered ? 'Entregado ✓' : t.due;
+      document.getElementById('tdTitle').textContent = t.title;
+      document.getElementById('tdDesc').textContent = t.desc;
+      document.getElementById('tdFileName').textContent = 'Seleccionar archivo (PDF / ZIP / DOCX)';
+      document.getElementById('tdUploadArea').classList.toggle('hidden', t.delivered);
+      document.getElementById('tdDeliveredBox').classList.toggle('hidden', !t.delivered);
+      document.getElementById('tdDeliveredFile').textContent = `Archivo: ${t.fileName}`;
+      openModal('taskDetailModal');
+    }
+
+    function handleTaskFileSelect(e) {
+      const f = e.target.files?.[0];
+      if (f) { state.selectedFileName = f.name; document.getElementById('tdFileName').textContent = `Listo: ${f.name}`; }
+    }
+
+    function submitTaskDelivery() {
+      const t = TASKS_DATA.find(x => x.id === state.activeTaskId);
+      if (!t) return;
+      t.delivered = true;
+      t.fileName = state.selectedFileName || 'Entrega_UDLA.pdf';
+      closeModal('taskDetailModal');
+      renderHtTasks();
+      if (state.currentScreen === 'menu-clase') renderMenuClase(state.activeClassId);
+      showToast('¡Deber subido y entregado correctamente! ✓');
+    }
+
+    function createNewTask() {
+      const title = document.getElementById('ntTitle').value.trim();
+      if (!title) return showToast('Escribe el nombre de la tarea');
+      const urgency = document.getElementById('ntUrgency').value;
+      TASKS_DATA.unshift({
+        id: 't_' + Date.now(), classId: state.activeClassId, title, day: '18', month: 'oct',
+        due: urgency === 'today' ? 'Entrega: HOY' : 'Entrega: 3 Días', urgency, delivered: false, fileName: '',
+        desc: 'Tarea creada desde Horario y tareas.',
+      });
+      document.getElementById('ntTitle').value = '';
+      closeModal('newTaskModal');
+      renderHtTasks();
+      showToast('Tarea agregada ✓');
+    }
+
+    function openAttendanceForClass(classId) {
+      state.activeClassId = classId;
+      document.querySelectorAll('.otp-box').forEach(b => b.value = '');
+      openModal('attendanceModal');
+    }
+
+    function verifyAttendanceCode() {
+      const code = Array.from(document.querySelectorAll('.otp-box')).map(b => b.value).join('');
+      if (code.length < 6) return showToast('Ingresa los 6 dígitos');
+      completeAttendance(`Código ${code}`);
+    }
+
+    function completeAttendance(method) {
+      closeModal('attendanceModal');
+      showToast(`Asistencia registrada en Programación II (${method}) ✓`);
+    }
+
+    function renderAlerts(filter = '') {
+      const wrap = document.getElementById('alertsList');
+      const items = ALERTS_DATA.filter(a => a.title.toLowerCase().includes(filter.toLowerCase()) || a.body.toLowerCase().includes(filter.toLowerCase()));
+      wrap.innerHTML = items.map(a => `
+        <div onclick="toggleAlertRead('${a.id}')" class="px-4 py-3.5 cursor-pointer ${a.highlight ? 'bg-[#F5E8EC]' : 'bg-white'}">
+          <p class="text-xs font-bold text-gray-900">${a.title}</p>
+          <p class="text-xs text-gray-600 mt-1 whitespace-pre-line leading-relaxed">${a.body}</p>
+          ${a.date ? `<p class="text-[10px] text-gray-500 text-right mt-2">${a.date}</p>` : ''}
+        </div>
+      `).join('');
+      updateAlertCounter();
+    }
+
+    function toggleAlertRead(id) {
+      const a = ALERTS_DATA.find(x => x.id === id);
+      if (a) { a.read = true; a.highlight = false; renderAlerts(); }
+    }
+
+    function markAllAlertsRead() {
+      ALERTS_DATA.forEach(a => { a.read = true; a.highlight = false; });
+      renderAlerts();
+      showToast('Notificaciones marcadas como leídas');
+    }
+
+    function updateAlertCounter() {
+      const unread = ALERTS_DATA.filter(a => !a.read).length;
+      const badge = document.getElementById('navAlertBadge');
+      const txt = document.getElementById('navAlertText');
+      if (badge) { badge.textContent = unread; badge.classList.toggle('hidden', unread === 0); }
+      if (txt) txt.textContent = unread > 0 ? `Alertas (${unread})` : 'Alertas';
+    }
+
+    // Vistas complementarias rápidas del menú
+    function switchReservaTab(tab) {
+      state.resTab = tab;
+      ['tutorias', 'espacios', 'medica'].forEach(t => {
+        document.getElementById(`resTab-${t}`).className = t === tab
+          ? 'py-2.5 rounded-xl text-xs font-extrabold bg-udla-primary text-white'
+          : 'py-2.5 rounded-xl text-xs font-bold bg-white text-udla-dark border border-udla-border';
+      });
+      const sel = document.getElementById('resSelectOption');
+      const opts = {
+        tutorias: ['D-PROGRAMACION II · Bernarda Sandoval', 'PROBABILIDADES Y ESTADÍSTICA · Carlos Ramírez'],
+        espacios: ['Cancha Sintética UDLAPark', 'Sala de Estudio B-204'],
+        medica: ['Medicina General · Dra. Morales', 'Psicología Estudiantil · Psic. Vega'],
+      };
+      sel.innerHTML = opts[tab].map(o => `<option>${o}</option>`).join('');
+      document.getElementById('resSlotsWrap').innerHTML = ['14:00', '16:00'].map(h => `<div class="py-2 text-center rounded-xl bg-udla-soft text-udla-dark text-xs font-bold">${h}</div>`).join('');
+      document.getElementById('myReservationsList').innerHTML = state.reservations.map(r => `<div class="bg-udla-bg p-2.5 rounded-xl text-xs"><strong>${r.type}:</strong> ${r.detail} (${r.when})</div>`).join('');
+    }
+
+    function confirmSimpleReservation() {
+      const detail = document.getElementById('resSelectOption').value;
+      state.reservations.unshift({ type: state.resTab.toUpperCase(), detail, when: 'Mañana · 14:00' });
+      switchReservaTab(state.resTab);
+      showToast('Reserva confirmada ✓');
+    }
+
+    function renderEvalQuestions() {
+      const qs = ['Claridad en las explicaciones', 'Puntualidad y organización', 'Retroalimentación oportuna'];
+      document.getElementById('evalQuestionsContainer').innerHTML = qs.map(q => `
+        <div class="bg-udla-bg p-3 rounded-xl flex items-center justify-between">
+          <span class="text-xs font-semibold text-gray-800">${q}</span>
+          <span class="text-xs font-black text-udla-primary">★★★★★</span>
+        </div>
+      `).join('');
+    }
+
+    function renderActivityCards(containerId, label) {
+      const items = label === 'Evento'
+        ? [{ title: '11 Festival Internacional de Cine de Quito', meta: 'Auditorio UDLAPark · 17:00', blocked: false }, { title: 'Charla IA Generativa', meta: 'Cruce con D-PROGRAMACION II', blocked: true }]
+        : [{ title: 'Club de Robótica & IA UDLA', meta: 'Martes · 16:00 - 18:00', blocked: false }, { title: 'Club de Debate', meta: 'Sábados · 09:00', blocked: false }];
+      document.getElementById(containerId).innerHTML = items.map(it => `
+        <div class="bg-white rounded-2xl p-4 border border-udla-border space-y-2 ${it.blocked ? 'opacity-65' : ''}">
+          <h3 class="text-sm font-extrabold text-udla-dark">${it.title}</h3>
+          <p class="text-xs text-gray-600">${it.meta}</p>
+          <button ${it.blocked ? 'disabled' : `onclick="showToast('Inscripción confirmada en ${it.title} ✓')"`} class="w-full py-2 rounded-xl text-xs font-extrabold ${it.blocked ? 'bg-gray-200 text-gray-500' : 'bg-udla-primary text-white'}">
+            ${it.blocked ? 'Bloqueado por cruce de horario' : 'Inscribirme'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function updateProgressCalculator() {
+      const p1 = +document.getElementById('rangeP1').value, p2 = +document.getElementById('rangeP2').value, p3 = +document.getElementById('rangeP3').value;
+      document.getElementById('calcFinalGrade').textContent = (p1 * 0.25 + p2 * 0.35 + p3 * 0.4).toFixed(2);
+    }
+
+    // Utilidades de modal y toast
+    function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+    function closeAllModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden')); }
+    function handleModalBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+
+    let toastTimer;
+    function showToast(msg) {
+      const b = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      b.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => b.classList.add('opacity-0', 'translate-y-3'), 2500);
+    }
+
+    // Inicialización
+    window.addEventListener('DOMContentLoaded', () => {
+      updateAlertCounter();
+      document.querySelectorAll('.otp-box').forEach((box, i, all) => {
+        box.addEventListener('input', e => {
+          e.target.value = e.target.value.replace(/\D/g, '').slice(0, 1);
+          if (e.target.value && i < all.length - 1) all[i + 1].focus();
+        });
+      });
+      setInterval(() => {
+        if (state.currentScreen === 'qr' && state.qrSeconds > 1) {
+          state.qrSeconds -= 1;
+          document.getElementById('qrSecondsText').textContent = `${state.qrSeconds} s`;
+          document.getElementById('qrProgressBar').style.width = `${Math.round((state.qrSeconds / 30) * 100)}%`;
+        }
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
